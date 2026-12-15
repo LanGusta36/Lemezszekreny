@@ -57,8 +57,8 @@
         inset 0 0 30px rgba(0, 0, 0, 0.75);
     }
     .shelf-cavity {
-      background: linear-gradient(180deg, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.35) 35%, rgba(0,0,0,0.55) 100%);
-      box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.75);
+      background: linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.38) 35%, rgba(0,0,0,0.58) 100%);
+      box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.8);
     }
     .shelf-plank-walnut {
       height: 14px;
@@ -77,13 +77,21 @@
     .spine-item {
       writing-mode: vertical-rl;
       text-orientation: mixed;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, filter 0.24s ease, opacity 0.2s ease;
+      transform-origin: bottom center;
     }
     .spine-item:hover {
-      transform: translateY(-16px) scale(1.04);
-      z-index: 30;
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.85);
-      filter: brightness(1.18);
+      transform: translateY(-14px) scale(1.03);
+      z-index: 25;
+      box-shadow: 0 12px 22px rgba(0, 0, 0, 0.85);
+      filter: brightness(1.16);
+    }
+    /* Kihúzott állapot kattintáskor */
+    .spine-pulled {
+      transform: translateY(-34px) scale(1.08) !important;
+      z-index: 40 !important;
+      box-shadow: 0 20px 32px rgba(0, 0, 0, 0.95) !important;
+      filter: brightness(1.25) !important;
     }
 
     /* Borító kártya a polcon */
@@ -94,6 +102,25 @@
       transform: translateY(-10px) scale(1.03);
       z-index: 30;
       box-shadow: 0 16px 28px rgba(0, 0, 0, 0.85);
+    }
+
+    /* 3D Kihúzó Repülő Tok Animáció */
+    #pullOutStage {
+      perspective: 1200px;
+    }
+    #pullOutSleeve {
+      transform-style: preserve-3d;
+      will-change: transform, left, top, width, height, opacity;
+      transition:
+        left 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+        top 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+        width 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+        height 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.32s ease;
+    }
+    #pullOutDisc {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
     }
 
     /* Forgó bakelit a sorsolóban */
@@ -233,7 +260,7 @@
         <!-- Shelf Display Mode Toggle -->
         <div class="flex bg-[#110c09] p-1 rounded-xl border border-amber-900/40 text-xs font-semibold shrink-0">
           <button onclick="setShelfStyle('spine')" id="styleBtn-spine" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-stone-950 font-bold cursor-pointer transition">
-            📚 Polc + Gerincek
+            📚 Csak gerincek
           </button>
           <button onclick="setShelfStyle('covers')" id="styleBtn-covers" class="px-2.5 py-1.5 rounded-lg text-stone-400 hover:text-amber-200 cursor-pointer transition">
             🖼️ Borítók a polcon
@@ -262,11 +289,11 @@
       </div>
     </section>
 
-    <!-- Live Hover Preview Strip (desktop & tap feedback) -->
+    <!-- Live Hover Preview Strip -->
     <div id="hoverInspector" class="hidden sm:flex items-center justify-between bg-[#1b130e]/80 border border-amber-900/30 rounded-xl px-4 py-2 text-xs text-stone-300 min-h-[42px]">
       <div id="hoverInspectorContent" class="flex items-center gap-3 truncate">
         <span class="text-amber-400/80">💡 Tipp:</span>
-        <span class="text-stone-400">Vidd az egeret bármelyik lemezgerinc fölé a kihúzáshoz, vagy kattints rá a dallistához!</span>
+        <span class="text-stone-400">Vidd az egeret bármelyik lemezgerinc fölé, kattintásra pedig kiveszed a szekrényből!</span>
       </div>
       <div id="totalCollectionBadge" class="text-[11px] font-mono-label text-amber-300/80 shrink-0"></div>
     </div>
@@ -329,9 +356,26 @@
 
   </main>
 
+  <!-- 3D PULL-OUT STAGE OVERLAY -->
+  <div id="pullOutStage" class="fixed inset-0 z-50 hidden pointer-events-none bg-black/0 transition-colors duration-300">
+    <div id="pullOutSleeve" class="fixed rounded-2xl shadow-2xl overflow-visible">
+      <!-- Kikandikáló bakelit / CD korong -->
+      <div id="pullOutDisc" class="absolute top-[6%] right-0 w-[88%] h-[88%] rounded-full shadow-xl border border-stone-700 flex items-center justify-center pointer-events-none" style="transform: translateX(0%);">
+        <div class="w-[34%] h-[34%] rounded-full bg-amber-500/80 border-2 border-stone-900 flex items-center justify-center">
+          <div class="w-2.5 h-2.5 rounded-full bg-stone-950"></div>
+        </div>
+      </div>
+      <!-- Maga a borító tok -->
+      <div class="relative w-full h-full rounded-2xl overflow-hidden border-2 border-amber-400/50 bg-stone-950 shadow-[0_25px_60px_rgba(0,0,0,0.95)]">
+        <img id="pullOutCoverImg" src="" alt="" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-white/10 pointer-events-none"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- RELEASE DETAIL MODAL -->
-  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#1b130e] border-t sm:border border-amber-800/50 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden modal-bottom-safe shadow-2xl">
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity duration-200">
+    <div id="detailModalCard" class="bg-[#1b130e] border-t sm:border border-amber-800/50 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden modal-bottom-safe shadow-2xl">
       <div id="detailModalContent" class="overflow-y-auto"></div>
     </div>
   </div>
@@ -401,7 +445,7 @@
   </div>
 
   <script>
-    // Gerinc (spine) színvilágok, hogy élethű, változatos lemezgerincek sorakozzanak a polcon
+    // Gerinc (spine) színvilágok
     const SPINE_PALETTES = [
       { bg: "linear-gradient(180deg, #1f2937 0%, #111827 100%)", text: "#f9fafb", border: "#374151" },
       { bg: "linear-gradient(180deg, #7f1d1d 0%, #450a0a 100%)", text: "#fef2f2", border: "#991b1b" },
@@ -420,9 +464,10 @@
       detailsCache: {},
       userMeta: {},
       activeTab: localStorage.getItem("lp_active_tab") || "room",
-      shelfStyle: localStorage.getItem("lp_shelf_style") || "spine", // "spine" | "covers"
+      shelfStyle: localStorage.getItem("lp_shelf_style") || "spine",
       selectedGenre: "Összes",
-      lastUpdated: null
+      lastUpdated: null,
+      isPullingOut: false
     };
 
     let config = {
@@ -741,6 +786,84 @@
       `;
     }
 
+    // Kihúzós + 3D elfordítós animáció a polcból kivételhez
+    function pullOutAndOpen(instanceId, el) {
+      const item = state.releases.find(r => r.instanceId === instanceId);
+      if (!item) return;
+
+      if (state.isPullingOut) return;
+      state.isPullingOut = true;
+
+      const stage = document.getElementById("pullOutStage");
+      const sleeve = document.getElementById("pullOutSleeve");
+      const disc = document.getElementById("pullOutDisc");
+      const img = document.getElementById("pullOutCoverImg");
+
+      if (!el || !stage || !sleeve || !img) {
+        state.isPullingOut = false;
+        openReleaseDetail(instanceId);
+        return;
+      }
+
+      // 1. Maga a gerinc kicsúszik a polcból
+      el.classList.add("spine-pulled");
+
+      const rect = el.getBoundingClientRect();
+      const cover = item.coverImage || getCoverFallbackSvg();
+      img.src = cover;
+      img.onerror = () => { img.src = getCoverFallbackSvg(); };
+
+      // Bakelit vagy CD megjelenése a tok szélén
+      disc.style.background = item.mediaType === "cd"
+        ? "radial-gradient(circle, #111 18%, #94a3b8 20%, #e2e8f0 48%, #64748b 75%, #cbd5e1 100%)"
+        : "radial-gradient(circle, transparent 31%, rgba(255,255,255,0.08) 32%, transparent 34%, rgba(255,255,255,0.06) 52%, transparent 54%), radial-gradient(circle, #18181b 0%, #09090b 100%)";
+
+      // Kezdőállapot: élére állítva pontosan a gerinc helyén
+      sleeve.style.transition = "none";
+      disc.style.transition = "none";
+      sleeve.style.left = `${rect.left}px`;
+      sleeve.style.top = `${rect.top}px`;
+      sleeve.style.width = `${Math.max(rect.width, 28)}px`;
+      sleeve.style.height = `${rect.height}px`;
+      sleeve.style.opacity = "0.85";
+      sleeve.style.transform = "translateY(-18px) rotateY(-78deg) scale(0.95)";
+      disc.style.transform = "translateX(0%) rotate(0deg)";
+
+      stage.classList.remove("hidden");
+      stage.style.backgroundColor = "rgba(0,0,0,0)";
+
+      // Kényszerített reflow, hogy az átmenet biztosan elinduljon
+      void sleeve.offsetWidth;
+
+      // Célméret a képernyő közepén
+      const targetSize = Math.min(window.innerWidth * 0.62, 260);
+      const targetLeft = (window.innerWidth - targetSize) / 2;
+      const targetTop = Math.max(70, (window.innerHeight - targetSize) * 0.34);
+
+      // 2. Kihúzás és 3D elfordítás szemből nézetbe
+      sleeve.style.transition = "";
+      disc.style.transition = "";
+      stage.style.backgroundColor = "rgba(0,0,0,0.72)";
+      sleeve.style.left = `${targetLeft}px`;
+      sleeve.style.top = `${targetTop}px`;
+      sleeve.style.width = `${targetSize}px`;
+      sleeve.style.height = `${targetSize}px`;
+      sleeve.style.opacity = "1";
+      sleeve.style.transform = "translateY(0px) rotateY(0deg) scale(1)";
+      disc.style.transform = "translateX(28%) rotate(45deg)";
+
+      // 3. Adatlap megnyitása, amint a tok beért középre
+      setTimeout(() => {
+        openReleaseDetail(instanceId);
+        setTimeout(() => {
+          stage.classList.add("hidden");
+          stage.style.backgroundColor = "rgba(0,0,0,0)";
+          el.classList.remove("spine-pulled");
+          state.isPullingOut = false;
+        }, 160);
+      }, 480);
+    }
+
     function renderCabinetShelfUnit(items, kind) {
       const isVinyl = kind === "vinyl";
       const plankClass = isVinyl ? "shelf-plank-walnut" : "shelf-plank-oak";
@@ -789,70 +912,45 @@
         `).join("");
       }
 
-      // Reális polc + kihúzható gerincek mód (minden polcon az első 1-2 borító elölről látszik, mellette pedig az élére állított lemezek)
-      const perShelf = isVinyl ? 13 : 16;
+      // 100% Gerincek (Spines) mód — minden egyes lemez élére állítva sorakozik a polcon
+      const isFullWidth = state.activeTab === kind;
+      const perShelf = isFullWidth
+        ? (isVinyl ? 26 : 32)
+        : (isVinyl ? 16 : 18);
       const rows = chunkArray(items, perShelf);
 
       return rows.map((row, rowIdx) => {
-        const featuredCount = isVinyl ? (row.length > 4 ? 2 : 1) : 1;
-        const featured = row.slice(0, featuredCount);
-        const spines = row.slice(featuredCount);
         const shelfHeightClass = isVinyl ? "h-44 sm:h-48" : "h-36 sm:h-40";
 
         return `
-          <div class="shelf-cavity px-3 pt-4 pb-0 relative">
-            <div class="flex items-end gap-1.5 sm:gap-2 ${shelfHeightClass} overflow-x-auto no-scrollbar">
-              <!-- Előre fordított kiemelt borítók a polc bal szélén -->
-              <div class="flex items-end gap-1.5 shrink-0 h-full pt-2">
-                ${featured.map(r => {
-                  const cover = r.coverImage || getCoverFallbackSvg();
-                  const isFav = !!state.userMeta[r.instanceId]?.favorite;
-                  return `
-                    <div
-                      onmouseenter="previewHoverItem('${r.instanceId}')"
-                      onclick="openReleaseDetail('${r.instanceId}')"
-                      class="shelf-cover relative h-[88%] aspect-square rounded-t-sm overflow-hidden border border-black/80 shadow-xl cursor-pointer group bg-stone-950 shrink-0"
-                    >
-                      <img src="${cover}" alt="${r.title}" loading="lazy" onerror="this.src='${getCoverFallbackSvg()}'" class="w-full h-full object-cover">
-                      ${isFav ? `<span class="absolute top-1 right-1 bg-amber-500 text-stone-950 text-[8px] font-bold px-1 rounded">⭐</span>` : ""}
-                      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/70 to-transparent p-1.5 pt-4">
-                        <div class="text-[9px] font-bold text-amber-300 truncate">${r.artist}</div>
-                        <div class="text-[10px] font-extrabold text-white truncate">${r.title}</div>
-                      </div>
-                    </div>
-                  `;
-                }).join("")}
-              </div>
+          <div class="shelf-cavity px-3 pt-5 pb-0 relative">
+            <div class="flex items-end gap-[3px] ${shelfHeightClass} overflow-x-auto no-scrollbar pt-2">
+              ${row.map(r => {
+                const pal = getSpinePalette(r);
+                const isFav = !!state.userMeta[r.instanceId]?.favorite;
+                const thicknessClass = isVinyl
+                  ? (r.isSpecial ? "w-7 sm:w-8 h-[92%]" : "w-6 sm:w-7 h-[89%]")
+                  : "w-5 sm:w-6 h-[86%]";
+                const shortLabel = `${r.artist} – ${r.title}`;
 
-              <!-- Élire állított, kihúzható lemezgerincek (Spines) -->
-              <div class="flex items-end gap-[3px] flex-1 h-full pt-1 min-w-0">
-                ${spines.map(r => {
-                  const pal = getSpinePalette(r);
-                  const isFav = !!state.userMeta[r.instanceId]?.favorite;
-                  const thicknessClass = isVinyl
-                    ? (r.isSpecial ? "w-7 sm:w-8 h-[93%]" : "w-6 sm:w-7 h-[90%]")
-                    : "w-5 sm:w-6 h-[86%]";
-                  const shortLabel = `${r.artist} – ${r.title}`;
-
-                  return `
-                    <button
-                      type="button"
-                      onmouseenter="previewHoverItem('${r.instanceId}')"
-                      onclick="openReleaseDetail('${r.instanceId}')"
-                      title="${shortLabel} (${r.year || ''})"
-                      style="background: ${pal.bg}; color: ${pal.text}; border-left: 1px solid ${pal.border}; border-top: 1px solid ${pal.border};"
-                      class="spine-item ${thicknessClass} rounded-t-[3px] px-0.5 py-1.5 flex items-center justify-between overflow-hidden shadow-md cursor-pointer shrink-0 select-none"
-                    >
-                      <span class="text-[9px] sm:text-[10px] font-bold tracking-tight truncate max-h-[82%] leading-none">
-                        ${shortLabel}
-                      </span>
-                      <span class="text-[8px] opacity-75 font-mono-label shrink-0">
-                        ${isFav ? "★" : (r.year ? String(r.year).slice(-2) : "")}
-                      </span>
-                    </button>
-                  `;
-                }).join("")}
-              </div>
+                return `
+                  <button
+                    type="button"
+                    onmouseenter="previewHoverItem('${r.instanceId}')"
+                    onclick="pullOutAndOpen('${r.instanceId}', this)"
+                    title="${shortLabel} (${r.year || ''})"
+                    style="background: ${pal.bg}; color: ${pal.text}; border-left: 1px solid ${pal.border}; border-top: 1px solid ${pal.border};"
+                    class="spine-item ${thicknessClass} rounded-t-[3px] px-0.5 py-1.5 flex items-center justify-between overflow-hidden shadow-md cursor-pointer shrink-0 select-none"
+                  >
+                    <span class="text-[9px] sm:text-[10px] font-bold tracking-tight truncate max-h-[82%] leading-none">
+                      ${shortLabel}
+                    </span>
+                    <span class="text-[8px] opacity-75 font-mono-label shrink-0">
+                      ${isFav ? "★" : (r.year ? String(r.year).slice(-2) : "")}
+                    </span>
+                  </button>
+                `;
+              }).join("")}
             </div>
 
             <!-- Polc sorszám címke -->
@@ -1120,7 +1218,6 @@
 
       box.innerHTML = `
         <div class="relative w-48 h-48 mx-auto flex items-center justify-center">
-          <!-- Forgó bakelit lemez a borító mögött -->
           <div class="record-grooves w-44 h-44 rounded-full border border-stone-700 shadow-2xl flex items-center justify-center">
             <img src="${cover}" onerror="this.src='${getCoverFallbackSvg()}'" class="w-20 h-20 rounded-full object-cover border-2 border-amber-500/70">
           </div>
@@ -1291,6 +1388,7 @@
           vinylWrap.classList.add("hidden");
           cdWrap.className = "lg:col-span-12 space-y-2.5";
         }
+        renderAll();
       }
 
       if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
