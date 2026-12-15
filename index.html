@@ -181,10 +181,8 @@
                 <stop offset="100%" stop-color="#cbd5e1"/>
               </linearGradient>
             </defs>
-            <!-- CD disc peeking right -->
             <circle cx="332" cy="264" r="118" fill="url(#cdShine)" stroke="#0f172a" stroke-width="10"/>
             <circle cx="332" cy="264" r="34" fill="#23160e" stroke="#94a3b8" stroke-width="6"/>
-            <!-- Vinyl disc front left -->
             <circle cx="212" cy="252" r="152" fill="#111" stroke="url(#cabGrad)" stroke-width="18"/>
             <circle cx="212" cy="252" r="102" fill="none" stroke="#33261e" stroke-width="6"/>
             <circle cx="212" cy="252" r="74" fill="none" stroke="#291e18" stroke-width="5"/>
@@ -266,10 +264,8 @@
 
     <!-- Filter & Display Control Bar -->
     <section id="controlBar" class="bg-[#1b130e]/90 border border-amber-900/35 rounded-2xl p-3 space-y-2.5 shadow-xl">
-      <!-- Genre Pills -->
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="genreFilterPills"></div>
 
-      <!-- Controls Row -->
       <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
         <div class="flex bg-[#110c09] p-1 rounded-xl border border-amber-900/40 text-xs font-semibold shrink-0">
           <button onclick="setShelfStyle('spine')" id="styleBtn-spine" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-stone-950 font-bold cursor-pointer transition">
@@ -473,7 +469,19 @@
       releases: [],
       detailsCache: {},
       userMeta: {},
-      collectionValue: null, // { minimum, median, maximum, updatedAt }
+      collectionValue: null,
+      fx: {
+        EUR: 405,
+        USD: 375,
+        GBP: 480,
+        CHF: 430,
+        CAD: 270,
+        AUD: 245,
+        JPY: 2.5,
+        HUF: 1,
+        source: "alapértelmezett",
+        updatedAt: null
+      },
       activeTab: localStorage.getItem("lp_active_tab") || "room",
       shelfStyle: localStorage.getItem("lp_shelf_style") || "spine",
       selectedGenre: "Összes",
@@ -491,6 +499,7 @@
       loadConfig();
       loadLocalState();
       setShelfStyle(state.shelfStyle, false);
+      fetchExchangeRates();
 
       if (state.activeTab && ["room", "vinyl", "cd", "stats"].includes(state.activeTab)) {
         switchTab(state.activeTab, false);
@@ -537,6 +546,11 @@
         const metaRaw = localStorage.getItem("lp_user_meta");
         if (metaRaw) state.userMeta = JSON.parse(metaRaw);
       } catch (e) {}
+
+      try {
+        const fxRaw = localStorage.getItem("lp_fx_rates");
+        if (fxRaw) state.fx = { ...state.fx, ...JSON.parse(fxRaw) };
+      } catch (e) {}
     }
 
     function saveLocalReleases() {
@@ -553,6 +567,104 @@
       try {
         localStorage.setItem("lp_user_meta", JSON.stringify(state.userMeta));
       } catch (e) {}
+    }
+
+    function saveFxRates() {
+      try {
+        localStorage.setItem("lp_fx_rates", JSON.stringify(state.fx));
+      } catch (e) {}
+    }
+
+    // Élő devizaárfolyamok letöltése (EUR alapú → HUF)
+    async function fetchExchangeRates(force = false) {
+      const sixHours = 6 * 60 * 60 * 1000;
+      if (!force && state.fx.updatedAt && (Date.now() - new Date(state.fx.updatedAt).getTime()) < sixHours) {
+        return;
+      }
+
+      try {
+        const res = await fetch("https://open.er-api.com/v6/latest/EUR");
+        if (!res.ok) return;
+        const data = await res.json();
+        const rates = data && data.rates;
+        if (rates && typeof rates.HUF === "number" && rates.HUF > 100) {
+          const eurToHuf = rates.HUF;
+          state.fx = {
+            EUR: Number(eurToHuf.toFixed(2)),
+            USD: rates.USD ? Number((eurToHuf / rates.USD).toFixed(2)) : state.fx.USD,
+            GBP: rates.GBP ? Number((eurToHuf / rates.GBP).toFixed(2)) : state.fx.GBP,
+            CHF: rates.CHF ? Number((eurToHuf / rates.CHF).toFixed(2)) : state.fx.CHF,
+            CAD: rates.CAD ? Number((eurToHuf / rates.CAD).toFixed(2)) : state.fx.CAD,
+            AUD: rates.AUD ? Number((eurToHuf / rates.AUD).toFixed(2)) : state.fx.AUD,
+            JPY: rates.JPY ? Number((eurToHuf / rates.JPY).toFixed(2)) : state.fx.JPY,
+            HUF: 1,
+            source: "élő árfolyam",
+            updatedAt: new Date().toISOString()
+          };
+          saveFxRates();
+          if (state.activeTab === "stats") renderStatsView();
+        }
+      } catch (e) {}
+    }
+
+    function setManualEurRate(val) {
+      const num = parseFloat(String(val).replace(",", "."));
+      if (!isNaN(num) && num > 50 && num < 2000) {
+        const ratio = num / (state.fx.EUR || 405);
+        state.fx.EUR = Number(num.toFixed(2));
+        state.fx.USD = Number((state.fx.USD * ratio).toFixed(2));
+        state.fx.GBP = Number((state.fx.GBP * ratio).toFixed(2));
+        state.fx.source = "egyéni árfolyam";
+        state.fx.updatedAt = new Date().toISOString();
+        saveFxRates();
+        renderStatsView();
+      }
+    }
+
+    // Discogs formázott ár szöveg (pl. "€1,234.50", "$890.00", "£450.20", "HUF 450,000") átváltása HUF-ra
+    function convertDiscogsMoneyToHuf(rawStr) {
+      if (!rawStr || typeof rawStr !== "string") return null;
+      const str = rawStr.trim();
+
+      let currency = "EUR";
+      if (str.includes("€") || /EUR/i.test(str)) currency = "EUR";
+      else if (str.includes("£") || /GBP/i.test(str)) currency = "GBP";
+      else if (/CAD|CA\$/i.test(str)) currency = "CAD";
+      else if (/AUD|AU\$/i.test(str)) currency = "AUD";
+      else if (str.includes("$") || /USD/i.test(str)) currency = "USD";
+      else if (/CHF/i.test(str)) currency = "CHF";
+      else if (str.includes("¥") || /JPY/i.test(str)) currency = "JPY";
+      else if (/HUF|Ft/i.test(str)) currency = "HUF";
+
+      const cleaned = str.replace(/[^0-9.,]/g, "");
+      if (!cleaned) return null;
+
+      let numericVal = 0;
+      if (cleaned.includes(",") && cleaned.includes(".")) {
+        if (cleaned.lastIndexOf(",") > cleaned.lastIndexOf(".")) {
+          numericVal = parseFloat(cleaned.replace(/\./g, "").replace(",", "."));
+        } else {
+          numericVal = parseFloat(cleaned.replace(/,/g, ""));
+        }
+      } else if (cleaned.includes(",")) {
+        const parts = cleaned.split(",");
+        if (parts[parts.length - 1].length === 2) {
+          numericVal = parseFloat(cleaned.replace(",", "."));
+        } else {
+          numericVal = parseFloat(cleaned.replace(/,/g, ""));
+        }
+      } else {
+        numericVal = parseFloat(cleaned);
+      }
+
+      if (isNaN(numericVal) || numericVal <= 0) return null;
+      const rate = state.fx[currency] || state.fx.EUR || 405;
+      return Math.round(numericVal * rate);
+    }
+
+    function formatHuf(amount) {
+      if (amount == null || isNaN(amount)) return "-";
+      return `${Math.round(amount).toLocaleString("hu-HU")} Ft`;
     }
 
     async function saveSettingsAndSync() {
@@ -719,6 +831,7 @@
         state.lastUpdated = new Date().toISOString();
         saveLocalReleases();
 
+        await fetchExchangeRates(true);
         if (config.token) {
           await fetchCollectionValue();
         }
@@ -1114,7 +1227,10 @@
 
       const tracklist = (full && Array.isArray(full.tracklist)) ? full.tracklist : [];
       const rating = full?.community?.rating?.average ? `${full.community.rating.average.toFixed(2)} / 5 (${full.community.rating.count})` : null;
-      const lowestPrice = full?.lowest_price != null ? `${full.lowest_price.toFixed(2)} €-tól` : null;
+      const eurPrice = full?.lowest_price != null ? full.lowest_price : null;
+      const lowestPrice = eurPrice != null
+        ? `${formatHuf(eurPrice * state.fx.EUR)} (${eurPrice.toFixed(2)} €)`
+        : null;
       const notesText = full?.notes || "";
       const videos = (full && Array.isArray(full.videos)) ? full.videos.slice(0, 3) : [];
 
@@ -1325,9 +1441,9 @@
         });
       }
 
-      // Egyedi kiadványok piaci alsó árainak összesítése a cache-ből
-      let vinylSum = 0;
-      let cdSum = 0;
+      // Egyedi kiadványok piaci alsó árainak összesítése a cache-ből (EUR → HUF)
+      let vinylSumEur = 0;
+      let cdSumEur = 0;
       let pricedCount = 0;
       const pricedItems = [];
 
@@ -1335,15 +1451,19 @@
         const cached = state.detailsCache[r.releaseId];
         if (cached && typeof cached.lowest_price === "number" && cached.lowest_price > 0) {
           pricedCount++;
-          if (r.mediaType === "vinyl") vinylSum += cached.lowest_price;
-          else if (r.mediaType === "cd") cdSum += cached.lowest_price;
-          pricedItems.push({ item: r, price: cached.lowest_price });
+          if (r.mediaType === "vinyl") vinylSumEur += cached.lowest_price;
+          else if (r.mediaType === "cd") cdSumEur += cached.lowest_price;
+          pricedItems.push({ item: r, priceEur: cached.lowest_price });
         }
       }
 
+      const eurRate = state.fx.EUR || 405;
+      const vinylSumHuf = Math.round(vinylSumEur * eurRate);
+      const cdSumHuf = Math.round(cdSumEur * eurRate);
+
       const uniqueReleaseIds = new Set(state.releases.map(r => r.releaseId).filter(Boolean));
       const cachedCount = [...uniqueReleaseIds].filter(id => !!state.detailsCache[id]).length;
-      const topValued = [...pricedItems].sort((a, b) => b.price - a.price).slice(0, 5);
+      const topValued = [...pricedItems].sort((a, b) => b.priceEur - a.priceEur).slice(0, 5);
 
       const artistMap = new Map();
       const genreMap = new Map();
@@ -1366,42 +1486,66 @@
       const maxArtistCount = topArtists[0] ? topArtists[0][1] : 1;
 
       const val = state.collectionValue;
+      const minHuf = val ? convertDiscogsMoneyToHuf(val.minimum) : null;
+      const medHuf = val ? convertDiscogsMoneyToHuf(val.median) : null;
+      const maxHuf = val ? convertDiscogsMoneyToHuf(val.maximum) : null;
 
       container.innerHTML = `
-        <!-- GYŰJTEMÉNY ÉRTÉKE KÁRTYA -->
+        <!-- GYŰJTEMÉNY ÉRTÉKE FORINTBAN KÁRTYA -->
         <div class="bg-gradient-to-br from-[#231710] via-[#1b130e] to-[#140e0a] border border-emerald-500/35 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-900/35 pb-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-amber-900/35 pb-3">
             <div>
               <h3 class="text-sm sm:text-base font-extrabold text-emerald-300 flex items-center gap-2">
-                <span>💰 Teljes Gyűjtemény Becsült Értéke</span>
+                <span>💰 Teljes Gyűjtemény Becsült Értéke (Forintban)</span>
               </h3>
-              <p class="text-[11px] text-stone-400 mt-0.5">Discogs piaci adatok alapján (${state.releases.length} kiadvány)</p>
+              <p class="text-[11px] text-stone-400 mt-0.5">
+                Discogs piaci adatok • Árfolyam: 1 € = <strong class="text-amber-300">${eurRate.toFixed(2)} Ft</strong> (${state.fx.source})
+              </p>
             </div>
-            <button
-              type="button"
-              onclick="scanAllReleasePrices()"
-              ${state.isScanningPrices ? "disabled" : ""}
-              class="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs px-3.5 min-h-[38px] rounded-xl cursor-pointer transition shrink-0"
-            >
-              ${state.isScanningPrices
-                ? `⏳ Árak lekérése (${cachedCount}/${uniqueReleaseIds.size})...`
-                : `🔄 Részletes árak letöltése (${cachedCount}/${uniqueReleaseIds.size})`}
-            </button>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5 bg-[#110c09] border border-amber-900/40 rounded-xl px-2.5 min-h-[38px] text-xs">
+                <span class="text-stone-400 text-[11px]">1 € =</span>
+                <input
+                  type="number"
+                  step="0.5"
+                  value="${eurRate}"
+                  onchange="setManualEurRate(this.value)"
+                  aria-label="EUR/HUF árfolyam"
+                  class="w-16 bg-transparent text-amber-300 font-bold text-xs focus:outline-none"
+                >
+                <span class="text-stone-400 text-[11px]">Ft</span>
+              </div>
+
+              <button
+                type="button"
+                onclick="scanAllReleasePrices()"
+                ${state.isScanningPrices ? "disabled" : ""}
+                class="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs px-3.5 min-h-[38px] rounded-xl cursor-pointer transition shrink-0"
+              >
+                ${state.isScanningPrices
+                  ? `⏳ Árak lekérése (${cachedCount}/${uniqueReleaseIds.size})...`
+                  : `🔄 Részletes árak letöltése (${cachedCount}/${uniqueReleaseIds.size})`}
+              </button>
+            </div>
           </div>
 
           ${val ? `
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="bg-[#110c09] border border-amber-900/40 rounded-xl p-3">
+              <div class="bg-[#110c09] border border-amber-900/40 rounded-xl p-3.5">
                 <div class="text-[11px] text-stone-400">Minimum érték</div>
-                <div class="text-lg sm:text-xl font-extrabold text-stone-200 mt-0.5">${val.minimum}</div>
+                <div class="text-lg sm:text-xl font-extrabold text-stone-100 mt-0.5">${minHuf != null ? formatHuf(minHuf) : val.minimum}</div>
+                <div class="text-[11px] text-stone-500 font-mono-label mt-0.5">${val.minimum}</div>
               </div>
-              <div class="bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-3">
+              <div class="bg-emerald-950/35 border border-emerald-500/45 rounded-xl p-3.5">
                 <div class="text-[11px] text-emerald-300 font-semibold">Medián (reális piaci érték)</div>
-                <div class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-0.5">${val.median}</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-0.5">${medHuf != null ? formatHuf(medHuf) : val.median}</div>
+                <div class="text-[11px] text-emerald-300/70 font-mono-label mt-0.5">${val.median}</div>
               </div>
-              <div class="bg-[#110c09] border border-amber-900/40 rounded-xl p-3">
+              <div class="bg-[#110c09] border border-amber-900/40 rounded-xl p-3.5">
                 <div class="text-[11px] text-stone-400">Maximum érték</div>
-                <div class="text-lg sm:text-xl font-extrabold text-amber-300 mt-0.5">${val.maximum}</div>
+                <div class="text-lg sm:text-xl font-extrabold text-amber-300 mt-0.5">${maxHuf != null ? formatHuf(maxHuf) : val.maximum}</div>
+                <div class="text-[11px] text-stone-500 font-mono-label mt-0.5">${val.maximum}</div>
               </div>
             </div>
           ` : `
@@ -1417,20 +1561,26 @@
                 <div class="text-xs font-bold text-amber-200">Polconkénti alsó érték (${pricedCount} beárazott lemezből)</div>
                 <div class="flex items-center justify-between text-xs py-1 border-b border-amber-950/60">
                   <span class="text-stone-300">⚫ Vinyl szekrény alsó értéke</span>
-                  <span class="font-bold text-amber-400">${vinylSum.toFixed(2)} €</span>
+                  <div class="text-right">
+                    <span class="font-bold text-amber-400">${formatHuf(vinylSumHuf)}</span>
+                    <span class="text-[10px] text-stone-500 block font-mono-label">${vinylSumEur.toFixed(2)} €</span>
+                  </div>
                 </div>
                 <div class="flex items-center justify-between text-xs py-1">
                   <span class="text-stone-300">💿 CD szekrény alsó értéke</span>
-                  <span class="font-bold text-sky-400">${cdSum.toFixed(2)} €</span>
+                  <div class="text-right">
+                    <span class="font-bold text-sky-400">${formatHuf(cdSumHuf)}</span>
+                    <span class="text-[10px] text-stone-500 block font-mono-label">${cdSumEur.toFixed(2)} €</span>
+                  </div>
                 </div>
               </div>
 
               <div class="bg-[#110c09] border border-amber-900/35 rounded-xl p-3 space-y-1.5">
                 <div class="text-xs font-bold text-amber-200">🏆 Legértékesebb lemezeid (alsó ár alapján)</div>
-                ${topValued.map(({ item, price }) => `
+                ${topValued.map(({ item, priceEur }) => `
                   <div onclick="openReleaseDetail('${item.instanceId}')" class="flex items-center justify-between text-xs py-1 hover:bg-stone-900/70 px-1.5 rounded cursor-pointer">
                     <span class="text-stone-200 truncate pr-2">${item.artist} – ${item.title}</span>
-                    <span class="font-bold text-emerald-400 shrink-0">${price.toFixed(2)} €</span>
+                    <span class="font-bold text-emerald-400 shrink-0">${formatHuf(priceEur * eurRate)} <span class="text-[10px] text-stone-500 font-normal">(${priceEur.toFixed(2)} €)</span></span>
                   </div>
                 `).join("")}
               </div>
@@ -1569,9 +1719,4 @@
     function showBanner(msg) {
       const b = document.getElementById("statusBanner");
       b.textContent = msg;
-      b.classList.remove("hidden");
-    }
-    function hideBanner() { document.getElementById("statusBanner").classList.add("hidden"); }
-  </script>
-</body>
-</html>
+      b.classList.remove("hidden
