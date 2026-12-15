@@ -3,52 +3,119 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090b10" />
+  <meta name="theme-color" content="#120d0a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Lemezpolc" />
-  <title>Lemezpolc – Vinyl & CD Katalógus</title>
+  <meta name="apple-mobile-web-app-title" content="Lemezszekrény" />
+  <title>Lemezszekrény – Interaktív Vinyl & CD Polc</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
     }
     html, body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #090b10;
-      color: #f3f4f6;
+      background: radial-gradient(circle at 50% 0%, #241912 0%, #120d0a 55%, #0a0705 100%);
+      color: #f5efe6;
       margin: 0;
       padding: 0;
       width: 100%;
       max-width: 100%;
+      min-height: 100vh;
       -webkit-tap-highlight-color: transparent;
     }
+    .font-mono-label {
+      font-family: 'Space Mono', monospace;
+    }
     .brand-gradient {
-      background: linear-gradient(135deg, #f59e0b 0%, #fb7185 50%, #c084fc 100%);
+      background: linear-gradient(135deg, #fbbf24 0%, #f97316 55%, #fb7185 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .card-hover {
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+
+    /* Fa textúrák és szekrény stílusok */
+    .cabinet-walnut {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 9px),
+        linear-gradient(180deg, #3b2416 0%, #2b190e 100%);
+      border: 6px solid #4a2e1d;
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.85),
+        inset 0 0 30px rgba(0, 0, 0, 0.65);
     }
-    @media (hover: hover) {
-      .card-hover:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65);
-      }
+    .cabinet-oak {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 2px, transparent 2px, transparent 8px),
+        linear-gradient(180deg, #272220 0%, #191514 100%);
+      border: 6px solid #352e2b;
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.85),
+        inset 0 0 30px rgba(0, 0, 0, 0.75);
     }
+    .shelf-cavity {
+      background: linear-gradient(180deg, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.35) 35%, rgba(0,0,0,0.55) 100%);
+      box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.75);
+    }
+    .shelf-plank-walnut {
+      height: 14px;
+      background: linear-gradient(180deg, #5c3a24 0%, #3d2415 65%, #24140b 100%);
+      border-top: 1px solid rgba(255, 210, 170, 0.18);
+      box-shadow: 0 8px 14px rgba(0, 0, 0, 0.75);
+    }
+    .shelf-plank-oak {
+      height: 12px;
+      background: linear-gradient(180deg, #443c38 0%, #2b2522 65%, #171412 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Gerinc (Spine) interakció */
+    .spine-item {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease;
+    }
+    .spine-item:hover {
+      transform: translateY(-16px) scale(1.04);
+      z-index: 30;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.85);
+      filter: brightness(1.18);
+    }
+
+    /* Borító kártya a polcon */
+    .shelf-cover {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+    .shelf-cover:hover {
+      transform: translateY(-10px) scale(1.03);
+      z-index: 30;
+      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Forgó bakelit a sorsolóban */
+    @keyframes spinRecord {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .record-grooves {
+      background:
+        radial-gradient(circle, transparent 31%, rgba(255,255,255,0.06) 32%, transparent 33%, rgba(255,255,255,0.05) 45%, transparent 46%, rgba(255,255,255,0.06) 58%, transparent 59%, rgba(255,255,255,0.05) 72%, transparent 73%),
+        radial-gradient(circle, #18181b 0%, #09090b 100%);
+      animation: spinRecord 18s linear infinite;
+    }
+
     .header-safe {
-      padding-top: max(1.1rem, env(safe-area-inset-top));
+      padding-top: max(1rem, env(safe-area-inset-top));
     }
     .nav-bottom-safe {
-      padding-bottom: max(1.75rem, env(safe-area-inset-bottom));
+      padding-bottom: max(1.6rem, env(safe-area-inset-bottom));
     }
     .modal-bottom-safe {
-      padding-bottom: max(1.75rem, env(safe-area-inset-bottom));
+      padding-bottom: max(1.6rem, env(safe-area-inset-bottom));
     }
     .no-scrollbar {
       -webkit-overflow-scrolling: touch;
@@ -57,49 +124,42 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
 
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .vinyl-spin {
-      animation: spinSlow 14s linear infinite;
-    }
-
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f121a; }
-    ::-webkit-scrollbar-thumb { background: #262c3d; border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: #140e0a; }
+    ::-webkit-scrollbar-thumb { background: #4a2e1d; border-radius: 4px; }
   </style>
 </head>
-<body class="min-h-screen pb-28 md:pb-6">
+<body class="pb-28 md:pb-10">
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-40 bg-[#090b10]/95 backdrop-blur-md border-b border-gray-800/80 header-safe w-full">
-    <div class="max-w-7xl mx-auto px-3.5 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+  <header class="sticky top-0 z-40 bg-[#140e0a]/95 backdrop-blur-md border-b border-amber-900/35 header-safe w-full">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
       <div class="flex items-center justify-between gap-2 min-w-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <!-- Vinyl SVG Icon -->
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-9 h-9 rounded-xl border border-amber-500/30 shrink-0">
-            <rect width="512" height="512" rx="112" fill="#0f131f"/>
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Turntable / Shelf Icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-10 h-10 rounded-xl border border-amber-500/35 shadow-lg shrink-0">
+            <rect width="512" height="512" rx="112" fill="#23160e"/>
             <defs>
-              <linearGradient id="vinylGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#f59e0b"/>
-                <stop offset="50%" stop-color="#fb7185"/>
-                <stop offset="100%" stop-color="#c084fc"/>
+              <linearGradient id="cabGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fbbf24"/>
+                <stop offset="55%" stop-color="#f97316"/>
+                <stop offset="100%" stop-color="#fb7185"/>
               </linearGradient>
             </defs>
-            <circle cx="256" cy="256" r="168" fill="#161b26" stroke="url(#vinylGrad)" stroke-width="20"/>
-            <circle cx="256" cy="256" r="122" fill="none" stroke="#2d3548" stroke-width="6"/>
-            <circle cx="256" cy="256" r="88" fill="none" stroke="#2d3548" stroke-width="6"/>
-            <circle cx="256" cy="256" r="54" fill="url(#vinylGrad)"/>
-            <circle cx="256" cy="256" r="16" fill="#0f131f"/>
+            <circle cx="242" cy="256" r="156" fill="#111" stroke="url(#cabGrad)" stroke-width="18"/>
+            <circle cx="242" cy="256" r="102" fill="none" stroke="#33261e" stroke-width="6"/>
+            <circle cx="242" cy="256" r="52" fill="url(#cabGrad)"/>
+            <circle cx="242" cy="256" r="15" fill="#111"/>
+            <path d="M398 126v145l-48 48" fill="none" stroke="#e7d7c9" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="398" cy="126" r="22" fill="url(#cabGrad)"/>
           </svg>
           <div class="min-w-0">
-            <h1 class="text-base sm:text-xl font-extrabold brand-gradient tracking-tight leading-tight truncate">LEMEZPOLC</h1>
-            <p id="headerSubtitle" class="text-[11px] sm:text-xs text-gray-400 truncate">Discogs Vinyl & CD Gyűjtemény</p>
+            <h1 class="text-base sm:text-xl font-extrabold brand-gradient tracking-tight leading-tight truncate">LEMEZSZEKRÉNY</h1>
+            <p id="headerSubtitle" class="text-[11px] sm:text-xs text-amber-200/65 truncate">Vinyl & CD Szekrények • Hi-Fi Katalógus</p>
           </div>
         </div>
 
-        <button onclick="openModal('settingsModal')" title="Beállítások" class="sm:hidden bg-gray-800/90 active:scale-95 text-gray-300 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl transition cursor-pointer shrink-0">
+        <button onclick="openModal('settingsModal')" title="Beállítások" class="sm:hidden bg-amber-950/70 border border-amber-800/50 active:scale-95 text-amber-200 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl transition cursor-pointer shrink-0">
           ⚙️
         </button>
       </div>
@@ -110,106 +170,156 @@
           🔄 <span>Discogs Szinkron</span>
         </button>
 
-        <button onclick="openSpinModal()" class="flex-1 sm:flex-initial bg-rose-500/20 border border-rose-500/40 active:scale-95 hover:bg-rose-500/30 text-rose-300 font-semibold text-xs min-h-[38px] px-3.5 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0">
+        <button onclick="openSpinModal()" class="flex-1 sm:flex-initial bg-gradient-to-r from-amber-500/25 to-rose-500/25 border border-rose-500/40 active:scale-95 hover:brightness-110 text-rose-200 font-semibold text-xs min-h-[38px] px-3.5 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0">
           🎲 <span>Mi pörögjön?</span>
         </button>
 
-        <button onclick="openModal('settingsModal')" title="Beállítások" class="hidden sm:flex bg-gray-800/90 active:scale-95 hover:bg-gray-700 text-gray-300 min-h-[38px] min-w-[38px] items-center justify-center rounded-xl transition cursor-pointer shrink-0">
+        <button onclick="openModal('settingsModal')" title="Beállítások" class="hidden sm:flex bg-amber-950/60 border border-amber-800/40 active:scale-95 hover:bg-amber-900/60 text-amber-200 min-h-[38px] min-w-[38px] items-center justify-center rounded-xl transition cursor-pointer shrink-0">
           ⚙️
         </button>
       </div>
     </div>
 
-    <!-- Desktop Navigation -->
-    <nav class="hidden md:flex max-w-7xl mx-auto px-4 gap-6 text-sm font-medium border-t border-gray-800/60">
-      <button onclick="switchTab('all')" id="tab-all" class="tab-btn py-3 border-b-2 border-amber-400 text-amber-400 whitespace-nowrap cursor-pointer">
-        🎛️ Teljes polc
+    <!-- Desktop Room Navigation -->
+    <nav class="hidden md:flex max-w-7xl mx-auto px-5 gap-6 text-sm font-medium border-t border-amber-900/30">
+      <button onclick="switchTab('room')" id="tab-room" class="tab-btn py-3 border-b-2 border-amber-400 text-amber-400 whitespace-nowrap cursor-pointer">
+        🏠 Mindkét Szekrény
       </button>
-      <button onclick="switchTab('vinyl')" id="tab-vinyl" class="tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap cursor-pointer">
-        ⚫ Vinyl (LP / 7")
+      <button onclick="switchTab('vinyl')" id="tab-vinyl" class="tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer">
+        ⚫ Vinyles Szekrény
       </button>
-      <button onclick="switchTab('cd')" id="tab-cd" class="tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap cursor-pointer">
-        💿 CD
+      <button onclick="switchTab('cd')" id="tab-cd" class="tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer">
+        💿 CD-s Szekrény
       </button>
-      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap cursor-pointer">
-        📊 Statisztikák
+      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer">
+        📊 Gyűjtemény Statisztika
       </button>
     </nav>
   </header>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#090b10]/95 backdrop-blur-lg border-t border-gray-800 grid grid-cols-4 pt-1.5 nav-bottom-safe">
-    <button onclick="switchTab('all')" id="mob-tab-all" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-amber-400 active:scale-95 transition">
-      <span class="text-xl leading-none">🎛️</span>
-      <span class="text-[11px] font-semibold mt-1">Összes</span>
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#140e0a]/95 backdrop-blur-lg border-t border-amber-900/40 grid grid-cols-4 pt-1.5 nav-bottom-safe">
+    <button onclick="switchTab('room')" id="mob-tab-room" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-amber-400 active:scale-95 transition">
+      <span class="text-xl leading-none">🏠</span>
+      <span class="text-[11px] font-semibold mt-1">Szoba</span>
     </button>
-    <button onclick="switchTab('vinyl')" id="mob-tab-vinyl" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-gray-400 active:scale-95 transition">
+    <button onclick="switchTab('vinyl')" id="mob-tab-vinyl" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
       <span class="text-xl leading-none">⚫</span>
       <span class="text-[11px] font-medium mt-1">Vinyl</span>
     </button>
-    <button onclick="switchTab('cd')" id="mob-tab-cd" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-gray-400 active:scale-95 transition">
+    <button onclick="switchTab('cd')" id="mob-tab-cd" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
       <span class="text-xl leading-none">💿</span>
       <span class="text-[11px] font-medium mt-1">CD</span>
     </button>
-    <button onclick="switchTab('stats')" id="mob-tab-stats" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-gray-400 active:scale-95 transition">
+    <button onclick="switchTab('stats')" id="mob-tab-stats" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
       <span class="text-xl leading-none">📊</span>
       <span class="text-[11px] font-medium mt-1">Statisztika</span>
     </button>
   </nav>
 
   <!-- Status Banner -->
-  <div id="statusBanner" class="hidden bg-amber-950/90 border-b border-amber-700/50 text-amber-200 text-xs py-2 px-4 text-center break-words"></div>
+  <div id="statusBanner" class="hidden bg-amber-950/95 border-b border-amber-700/50 text-amber-200 text-xs py-2 px-4 text-center break-words"></div>
 
-  <!-- Main Content -->
-  <main class="max-w-7xl w-full mx-auto px-3.5 sm:px-4 py-4 sm:py-6">
+  <!-- Main Room Content -->
+  <main class="max-w-7xl w-full mx-auto px-3.5 sm:px-5 py-4 sm:py-6 space-y-5">
 
-    <!-- Quick Stats Bar -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4 sm:mb-6" id="topStatsBar"></section>
+    <!-- Filter & Display Control Bar -->
+    <section id="controlBar" class="bg-[#1b130e]/90 border border-amber-900/35 rounded-2xl p-3 space-y-2.5 shadow-xl">
+      <!-- Genre Pills -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="genreFilterPills"></div>
 
-    <!-- CATALOG VIEW (All / Vinyl / CD) -->
-    <section id="view-catalog" class="space-y-4">
-      <div class="flex flex-col gap-2.5 bg-gray-900/75 p-3 rounded-2xl border border-gray-800/80">
-        <!-- Dynamic Genre Pills -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="genreFilterPills"></div>
-
-        <!-- Sorting, Special Filters & Search -->
-        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
-          <select id="sortSelect" onchange="renderAll()" class="bg-gray-950 border border-gray-700 rounded-xl px-2.5 min-h-[40px] text-xs text-amber-300 font-medium focus:outline-none focus:border-amber-400 shrink-0">
-            <option value="added_desc">🕒 Legújabb elöl</option>
-            <option value="artist_asc">🎤 Előadó (A–Z)</option>
-            <option value="title_asc">🔤 Album cím (A–Z)</option>
-            <option value="year_desc">📅 Legújabb kiadás</option>
-            <option value="year_asc">📅 Legrégebbi kiadás</option>
-          </select>
-
-          <label class="flex items-center gap-1.5 text-xs font-medium text-purple-300 cursor-pointer bg-purple-950/30 border border-purple-900/40 px-3 min-h-[40px] rounded-xl shrink-0">
-            <input type="checkbox" id="filterSpecialOnly" onchange="renderAll()" class="accent-purple-500 w-4 h-4 rounded">
-            <span>✨ Limitált / Színes</span>
-          </label>
-
-          <label class="flex items-center gap-1.5 text-xs font-medium text-amber-300 cursor-pointer bg-amber-950/30 border border-amber-900/40 px-3 min-h-[40px] rounded-xl shrink-0">
-            <input type="checkbox" id="filterFavoritesOnly" onchange="renderAll()" class="accent-amber-500 w-4 h-4 rounded">
-            <span>⭐ Kedvencek</span>
-          </label>
-
-          <input type="text" id="searchInput" oninput="renderAll()" placeholder="Keresés előadóra, címre, kiadóra..." class="w-full min-w-0 sm:flex-1 bg-gray-950 border border-gray-700 rounded-xl px-3 min-h-[40px] text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
+      <!-- Controls Row -->
+      <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+        <!-- Shelf Display Mode Toggle -->
+        <div class="flex bg-[#110c09] p-1 rounded-xl border border-amber-900/40 text-xs font-semibold shrink-0">
+          <button onclick="setShelfStyle('spine')" id="styleBtn-spine" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-stone-950 font-bold cursor-pointer transition">
+            📚 Polc + Gerincek
+          </button>
+          <button onclick="setShelfStyle('covers')" id="styleBtn-covers" class="px-2.5 py-1.5 rounded-lg text-stone-400 hover:text-amber-200 cursor-pointer transition">
+            🖼️ Borítók a polcon
+          </button>
         </div>
+
+        <select id="sortSelect" onchange="renderAll()" class="bg-[#110c09] border border-amber-900/40 rounded-xl px-2.5 min-h-[38px] text-xs text-amber-300 font-medium focus:outline-none focus:border-amber-400 shrink-0">
+          <option value="artist_asc">🎤 Előadó (A–Z)</option>
+          <option value="added_desc">🕒 Legújabb elöl</option>
+          <option value="title_asc">🔤 Album cím (A–Z)</option>
+          <option value="year_desc">📅 Legújabb kiadás</option>
+          <option value="year_asc">📅 Legrégebbi kiadás</option>
+        </select>
+
+        <label class="flex items-center gap-1.5 text-xs font-medium text-purple-300 cursor-pointer bg-purple-950/35 border border-purple-800/40 px-2.5 min-h-[38px] rounded-xl shrink-0">
+          <input type="checkbox" id="filterSpecialOnly" onchange="renderAll()" class="accent-purple-500 w-4 h-4 rounded">
+          <span>✨ Limitált / Színes</span>
+        </label>
+
+        <label class="flex items-center gap-1.5 text-xs font-medium text-amber-300 cursor-pointer bg-amber-950/40 border border-amber-800/40 px-2.5 min-h-[38px] rounded-xl shrink-0">
+          <input type="checkbox" id="filterFavoritesOnly" onchange="renderAll()" class="accent-amber-500 w-4 h-4 rounded">
+          <span>⭐ Kedvencek</span>
+        </label>
+
+        <input type="text" id="searchInput" oninput="renderAll()" placeholder="Keresés a polcokon..." class="w-full min-w-0 sm:flex-1 bg-[#110c09] border border-amber-900/40 rounded-xl px-3 min-h-[38px] text-base sm:text-xs text-amber-50 placeholder-stone-500 focus:outline-none focus:border-amber-400">
+      </div>
+    </section>
+
+    <!-- Live Hover Preview Strip (desktop & tap feedback) -->
+    <div id="hoverInspector" class="hidden sm:flex items-center justify-between bg-[#1b130e]/80 border border-amber-900/30 rounded-xl px-4 py-2 text-xs text-stone-300 min-h-[42px]">
+      <div id="hoverInspectorContent" class="flex items-center gap-3 truncate">
+        <span class="text-amber-400/80">💡 Tipp:</span>
+        <span class="text-stone-400">Vidd az egeret bármelyik lemezgerinc fölé a kihúzáshoz, vagy kattints rá a dallistához!</span>
+      </div>
+      <div id="totalCollectionBadge" class="text-[11px] font-mono-label text-amber-300/80 shrink-0"></div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden bg-[#1b130e] border-2 border-dashed border-amber-900/50 rounded-3xl p-8 text-center max-w-lg mx-auto space-y-3">
+      <div class="text-4xl">🪵💿</div>
+      <h3 class="text-base sm:text-lg font-bold text-amber-100">Üresek még a polcok</h3>
+      <p class="text-xs text-stone-400 leading-relaxed">
+        Add meg a Discogs felhasználónevedet a Beállításokban, és az oldal feltölti a Vinyles és a CD-s szekrényedet a saját lemezeiddel!
+      </p>
+      <button onclick="openModal('settingsModal')" class="bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 font-bold text-xs px-5 min-h-[42px] rounded-xl cursor-pointer">
+        ⚙️ Discogs összekötése
+      </button>
+    </div>
+
+    <!-- CABINETS ROOM VIEW -->
+    <section id="view-cabinets" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- VINYL CABINET -->
+      <div id="vinylCabinetWrapper" class="lg:col-span-7 space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">⚫</span>
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-amber-100 tracking-wide">VINYL SZEKRÉNY</h2>
+              <p class="text-[11px] text-amber-200/60">12" LP & 7" lemezek • Diófa polcrendszer</p>
+            </div>
+          </div>
+          <span id="vinylCounterBadge" class="bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold px-3 py-1 rounded-full">
+            0 db
+          </span>
+        </div>
+
+        <div id="vinylCabinetBody" class="cabinet-walnut rounded-2xl overflow-hidden"></div>
       </div>
 
-      <!-- Empty State -->
-      <div id="emptyState" class="hidden bg-gray-900/60 border border-dashed border-gray-800 rounded-3xl p-8 text-center max-w-lg mx-auto space-y-3">
-        <div class="text-4xl">💿</div>
-        <h3 class="text-base sm:text-lg font-bold text-white">Még nincs betöltve a gyűjteményed</h3>
-        <p class="text-xs text-gray-400 leading-relaxed">
-          Add meg a Discogs felhasználónevedet a Beállításokban, és egyetlen kattintással behúzza az összes bakelitedet és CD-det!
-        </p>
-        <button onclick="openModal('settingsModal')" class="bg-gradient-to-r from-amber-400 to-rose-500 text-gray-950 font-bold text-xs px-5 min-h-[42px] rounded-xl cursor-pointer">
-          ⚙️ Discogs összekötése
-        </button>
-      </div>
+      <!-- CD CABINET -->
+      <div id="cdCabinetWrapper" class="lg:col-span-5 space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">💿</span>
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-stone-100 tracking-wide">CD SZEKRÉNY</h2>
+              <p class="text-[11px] text-stone-400">Jewel Case & Digipak torony</p>
+            </div>
+          </div>
+          <span id="cdCounterBadge" class="bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-bold px-3 py-1 rounded-full">
+            0 db
+          </span>
+        </div>
 
-      <!-- Releases Grid (Square 1:1 album covers!) -->
-      <div id="releasesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-4"></div>
+        <div id="cdCabinetBody" class="cabinet-oak rounded-2xl overflow-hidden"></div>
+      </div>
     </section>
 
     <!-- STATS VIEW -->
@@ -221,81 +331,96 @@
 
   <!-- RELEASE DETAIL MODAL -->
   <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-gray-900 border-t sm:border border-gray-700 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden modal-bottom-safe">
+    <div class="bg-[#1b130e] border-t sm:border border-amber-800/50 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden modal-bottom-safe shadow-2xl">
       <div id="detailModalContent" class="overflow-y-auto"></div>
     </div>
   </div>
 
   <!-- RANDOM SPIN MODAL ("Mi pörögjön?") -->
   <div id="spinModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-gray-900 border-t sm:border border-gray-700 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto modal-bottom-safe">
-      <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+    <div class="bg-[#1b130e] border-t sm:border border-amber-800/50 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto modal-bottom-safe shadow-2xl">
+      <div class="flex items-center justify-between border-b border-amber-900/40 pb-3">
         <div>
-          <h3 class="text-base sm:text-lg font-extrabold text-white">🎲 Mi pörögjön ma este?</h3>
-          <p class="text-xs text-gray-400">Véletlenszerű választás a polcodról</p>
+          <h3 class="text-base sm:text-lg font-extrabold text-amber-100">🎲 Mi pörögjön ma este?</h3>
+          <p class="text-xs text-stone-400">Véletlenszerű választás a szekrényeidről</p>
         </div>
-        <button onclick="closeModal('spinModal')" class="text-gray-400 hover:text-white w-9 h-9 flex items-center justify-center rounded-full bg-gray-800 text-xl leading-none cursor-pointer">&times;</button>
+        <button onclick="closeModal('spinModal')" class="text-stone-400 hover:text-white w-9 h-9 flex items-center justify-center rounded-full bg-stone-800 text-xl leading-none cursor-pointer">&times;</button>
       </div>
 
-      <div class="grid grid-cols-3 bg-gray-950 p-1 rounded-xl border border-gray-800 text-xs font-semibold">
-        <button onclick="spinRandom('all')" id="spinMode-all" class="py-2 rounded-lg bg-amber-500 text-gray-950 font-bold cursor-pointer">🎛️ Bármi</button>
-        <button onclick="spinRandom('vinyl')" id="spinMode-vinyl" class="py-2 rounded-lg text-gray-400 cursor-pointer">⚫ Csak Vinyl</button>
-        <button onclick="spinRandom('cd')" id="spinMode-cd" class="py-2 rounded-lg text-gray-400 cursor-pointer">💿 Csak CD</button>
+      <div class="grid grid-cols-3 bg-[#110c09] p-1 rounded-xl border border-amber-900/40 text-xs font-semibold">
+        <button onclick="spinRandom('all')" id="spinMode-all" class="py-2 rounded-lg bg-amber-500 text-stone-950 font-bold cursor-pointer">🎛️ Bármi</button>
+        <button onclick="spinRandom('vinyl')" id="spinMode-vinyl" class="py-2 rounded-lg text-stone-400 cursor-pointer">⚫ Csak Vinyl</button>
+        <button onclick="spinRandom('cd')" id="spinMode-cd" class="py-2 rounded-lg text-stone-400 cursor-pointer">💿 Csak CD</button>
       </div>
 
-      <div id="spinResultBox" class="bg-gray-950 border border-gray-800 rounded-2xl p-4 text-center space-y-3"></div>
+      <div id="spinResultBox" class="bg-[#110c09] border border-amber-900/40 rounded-2xl p-4 text-center space-y-3"></div>
     </div>
   </div>
 
   <!-- SETTINGS MODAL -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-gray-900 border-t sm:border border-gray-700 rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto modal-bottom-safe">
-      <div class="flex items-center justify-between border-b border-gray-800 pb-3">
-        <h3 class="font-bold text-lg text-white">⚙️ Discogs & Polc Beállítások</h3>
-        <button onclick="closeModal('settingsModal')" class="text-gray-400 hover:text-white w-9 h-9 flex items-center justify-center rounded-full bg-gray-800 text-xl leading-none cursor-pointer">&times;</button>
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#1b130e] border-t sm:border border-amber-800/50 rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto modal-bottom-safe shadow-2xl">
+      <div class="flex items-center justify-between border-b border-amber-900/40 pb-3">
+        <h3 class="font-bold text-lg text-amber-100">⚙️ Discogs & Szekrény Beállítások</h3>
+        <button onclick="closeModal('settingsModal')" class="text-stone-400 hover:text-white w-9 h-9 flex items-center justify-center rounded-full bg-stone-800 text-xl leading-none cursor-pointer">&times;</button>
       </div>
 
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block text-gray-300 font-semibold mb-1">Discogs Felhasználónév *</label>
-          <input type="text" id="cfgUsername" placeholder="pl. robertmezei" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
+          <label class="block text-amber-200 font-semibold mb-1">Discogs Felhasználónév *</label>
+          <input type="text" id="cfgUsername" placeholder="pl. robertmezei" class="w-full bg-[#110c09] border border-amber-900/40 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
         </div>
 
         <div>
-          <label class="block text-gray-300 font-semibold mb-1">Discogs Personal Access Token (ajánlott a borítókhoz)</label>
-          <input type="password" id="cfgToken" placeholder="pl. aBcDeFgHiJkLmNoPqRsTuVwXyZ..." class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
-          <p class="text-[11px] text-gray-400 mt-1 leading-relaxed">
-            A Discogs a nagy felbontású albumborítókat és a piaci árakat csak tokennel adja ki. 10 másodperc alatt generálhatsz egyet itt:
+          <label class="block text-amber-200 font-semibold mb-1">Discogs Personal Access Token (ajánlott a borítókhoz)</label>
+          <input type="password" id="cfgToken" placeholder="pl. aBcDeFgHiJkLmNoPqRsTuVwXyZ..." class="w-full bg-[#110c09] border border-amber-900/40 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
+          <p class="text-[11px] text-stone-400 mt-1 leading-relaxed">
+            A Discogs a nagy felbontású albumborítókat és a piaci árakat csak tokennel adja ki:
             <a href="https://www.discogs.com/settings/developers" target="_blank" rel="noopener noreferrer" class="text-amber-400 underline font-medium">discogs.com/settings/developers ↗</a> → <i>Generate new token</i>.
           </p>
         </div>
       </div>
 
-      <div class="bg-gray-950 p-3 rounded-2xl border border-gray-800 space-y-2 text-xs">
-        <div class="font-semibold text-gray-300">💾 Saját jegyzetek & kedvencek mentése</div>
+      <div class="bg-[#110c09] p-3 rounded-2xl border border-amber-900/35 space-y-2 text-xs">
+        <div class="font-semibold text-amber-200">💾 Saját jegyzetek & kedvencek mentése</div>
         <div class="flex gap-2">
-          <button type="button" onclick="exportUserMeta()" class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold min-h-[38px] rounded-xl cursor-pointer">
+          <button type="button" onclick="exportUserMeta()" class="flex-1 bg-stone-800 hover:bg-stone-700 text-stone-200 font-semibold min-h-[38px] rounded-xl cursor-pointer">
             📤 Export (JSON)
           </button>
-          <label class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold min-h-[38px] rounded-xl cursor-pointer flex items-center justify-center">
+          <label class="flex-1 bg-stone-800 hover:bg-stone-700 text-stone-200 font-semibold min-h-[38px] rounded-xl cursor-pointer flex items-center justify-center">
             📥 Import
             <input type="file" accept=".json" onchange="importUserMeta(event)" class="hidden">
           </label>
         </div>
       </div>
 
-      <button onclick="saveSettingsAndSync()" class="w-full bg-gradient-to-r from-amber-400 to-rose-500 active:scale-95 text-gray-950 font-bold min-h-[46px] rounded-xl text-xs cursor-pointer">
-        ✅ Mentés és gyűjtemény letöltése
+      <button onclick="saveSettingsAndSync()" class="w-full bg-gradient-to-r from-amber-400 to-orange-500 active:scale-95 text-stone-950 font-bold min-h-[46px] rounded-xl text-xs cursor-pointer">
+        ✅ Mentés és polcok feltöltése
       </button>
     </div>
   </div>
 
   <script>
+    // Gerinc (spine) színvilágok, hogy élethű, változatos lemezgerincek sorakozzanak a polcon
+    const SPINE_PALETTES = [
+      { bg: "linear-gradient(180deg, #1f2937 0%, #111827 100%)", text: "#f9fafb", border: "#374151" },
+      { bg: "linear-gradient(180deg, #7f1d1d 0%, #450a0a 100%)", text: "#fef2f2", border: "#991b1b" },
+      { bg: "linear-gradient(180deg, #1e3a8a 0%, #172554 100%)", text: "#eff6ff", border: "#1d4ed8" },
+      { bg: "linear-gradient(180deg, #d6d3d1 0%, #a8a29e 100%)", text: "#1c1917", border: "#e7e5e4" },
+      { bg: "linear-gradient(180deg, #78350f 0%, #451a03 100%)", text: "#fef3c7", border: "#92400e" },
+      { bg: "linear-gradient(180deg, #14532d 0%, #052e16 100%)", text: "#f0fdf4", border: "#166534" },
+      { bg: "linear-gradient(180deg, #4c1d95 0%, #2e1065 100%)", text: "#f5f3ff", border: "#5b21b6" },
+      { bg: "linear-gradient(180deg, #27272a 0%, #09090b 100%)", text: "#fbbf24", border: "#3f3f46" },
+      { bg: "linear-gradient(180deg, #f5f5f4 0%, #d6d3d1 100%)", text: "#18181b", border: "#ffffff" },
+      { bg: "linear-gradient(180deg, #831843 0%, #500724 100%)", text: "#fdf2f8", border: "#9d174d" }
+    ];
+
     let state = {
       releases: [],
-      detailsCache: {}, // releaseId -> full Discogs release object
-      userMeta: {},     // instanceId/releaseId -> { favorite: bool, note: string }
-      activeTab: localStorage.getItem("lp_active_tab") || "all",
+      detailsCache: {},
+      userMeta: {},
+      activeTab: localStorage.getItem("lp_active_tab") || "room",
+      shelfStyle: localStorage.getItem("lp_shelf_style") || "spine", // "spine" | "covers"
       selectedGenre: "Összes",
       lastUpdated: null
     };
@@ -308,13 +433,14 @@
     window.addEventListener("DOMContentLoaded", () => {
       loadConfig();
       loadLocalState();
+      setShelfStyle(state.shelfStyle, false);
 
-      if (state.activeTab && ["all", "vinyl", "cd", "stats"].includes(state.activeTab)) {
+      if (state.activeTab && ["room", "vinyl", "cd", "stats"].includes(state.activeTab)) {
         switchTab(state.activeTab, false);
       }
 
       if (!config.username) {
-        showBanner("👋 Üdv a Lemezpolcon! Add meg a Discogs felhasználónevedet a ⚙️ Beállításokban a gyűjteményed betöltéséhez.");
+        showBanner("👋 Üdv a Lemezszekrényben! Add meg a Discogs felhasználónevedet a ⚙️ Beállításokban a polcok feltöltéséhez.");
       }
 
       renderAll();
@@ -330,7 +456,7 @@
       document.getElementById("cfgUsername").value = config.username || "";
       document.getElementById("cfgToken").value = config.token || "";
       if (config.username) {
-        document.getElementById("headerSubtitle").textContent = `@${config.username} • Vinyl & CD Gyűjtemény`;
+        document.getElementById("headerSubtitle").textContent = `@${config.username} • Vinyl & CD Szekrények`;
       }
     }
 
@@ -376,7 +502,7 @@
       localStorage.setItem("lp_cfg", JSON.stringify(config));
 
       if (config.username) {
-        document.getElementById("headerSubtitle").textContent = `@${config.username} • Vinyl & CD Gyűjtemény`;
+        document.getElementById("headerSubtitle").textContent = `@${config.username} • Vinyl & CD Szekrények`;
       }
 
       closeModal("settingsModal");
@@ -385,15 +511,29 @@
       }
     }
 
+    function setShelfStyle(style, rerender = true) {
+      state.shelfStyle = style;
+      localStorage.setItem("lp_shelf_style", style);
+
+      ["spine", "covers"].forEach(s => {
+        const btn = document.getElementById(`styleBtn-${s}`);
+        if (!btn) return;
+        btn.className = s === style
+          ? "px-2.5 py-1.5 rounded-lg bg-amber-500 text-stone-950 font-bold cursor-pointer transition"
+          : "px-2.5 py-1.5 rounded-lg text-stone-400 hover:text-amber-200 cursor-pointer transition";
+      });
+
+      if (rerender) renderAll();
+    }
+
     function cleanArtistName(name) {
-      // Discogs sokszor tesz sorszámot az azonos nevű előadók mögé, pl. "Powerwolf (2)" -> "Powerwolf"
       return (name || "Ismeretlen előadó").replace(/\s*\(\d+\)$/, "").trim();
     }
 
     function detectMediaCategory(formats = []) {
       const names = (formats || []).map(f => (f.name || "").toLowerCase());
       if (names.some(n => n.includes("vinyl") || n.includes("lp") || n.includes("lathe"))) return "vinyl";
-      if (names.some(n => n.includes("cd") || n.includes("sacd") || n.includes("cDr"))) return "cd";
+      if (names.some(n => n.includes("cd") || n.includes("sacd") || n.includes("cdr"))) return "cd";
       return "other";
     }
 
@@ -468,7 +608,7 @@
 
       try {
         while (page <= totalPages) {
-          showBanner(`🔄 Discogs gyűjtemény letöltése (${page}/${totalPages}. oldal)...`);
+          showBanner(`🔄 Lemezek letöltése Discogsról (${page}/${totalPages}. oldal)...`);
           const url = `https://api.discogs.com/users/${encodeURIComponent(config.username)}/collection/folders/0/releases?page=${page}&per_page=100&sort=added&sort_order=desc${tokenParam}`;
           const res = await fetch(url);
 
@@ -491,7 +631,7 @@
 
           page++;
           if (page <= totalPages) {
-            await new Promise(r => setTimeout(r, 900)); // Rate-limit védelem
+            await new Promise(r => setTimeout(r, 900));
           }
         }
 
@@ -500,7 +640,7 @@
         saveLocalReleases();
         renderAll();
 
-        showBanner(`✅ Sikeres szinkron! ${collected.length} kiadvány betöltve a polcra.`);
+        showBanner(`✅ Polcok feltöltve! ${collected.length} kiadvány rendezve a szekrényekbe.`);
         setTimeout(hideBanner, 3500);
       } catch (err) {
         showBanner(`⚠️ ${err.message || "Hiba a Discogs szinkronizálás közben."}`);
@@ -512,7 +652,7 @@
       }
     }
 
-    function getFilteredReleases() {
+    function getBaseFilteredReleases() {
       const search = document.getElementById("searchInput").value.toLowerCase().trim();
       const specialOnly = document.getElementById("filterSpecialOnly").checked;
       const favOnly = document.getElementById("filterFavoritesOnly").checked;
@@ -520,24 +660,15 @@
 
       let list = [...state.releases];
 
-      if (state.activeTab === "vinyl") {
-        list = list.filter(r => r.mediaType === "vinyl");
-      } else if (state.activeTab === "cd") {
-        list = list.filter(r => r.mediaType === "cd");
-      }
-
       if (state.selectedGenre !== "Összes") {
         list = list.filter(r => (r.genres || []).includes(state.selectedGenre));
       }
-
       if (specialOnly) {
         list = list.filter(r => r.isSpecial);
       }
-
       if (favOnly) {
         list = list.filter(r => state.userMeta[r.instanceId]?.favorite);
       }
-
       if (search) {
         list = list.filter(r =>
           r.title.toLowerCase().includes(search) ||
@@ -561,39 +692,214 @@
       return list;
     }
 
+    function hashString(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) - h) + str.charCodeAt(i);
+        h |= 0;
+      }
+      return Math.abs(h);
+    }
+
+    function getSpinePalette(item) {
+      const idx = hashString(item.artist + item.title) % SPINE_PALETTES.length;
+      return SPINE_PALETTES[idx];
+    }
+
+    function chunkArray(arr, size) {
+      const res = [];
+      for (let i = 0; i < arr.length; i += size) {
+        res.push(arr.slice(i, i + size));
+      }
+      return res;
+    }
+
+    function getCoverFallbackSvg() {
+      return "data:image/svg+xml;utf8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+          <rect width="400" height="400" fill="#1c140f"/>
+          <circle cx="200" cy="200" r="130" fill="#291d16" stroke="#573d2e" stroke-width="6"/>
+          <circle cx="200" cy="200" r="42" fill="#f59e0b"/>
+          <circle cx="200" cy="200" r="12" fill="#1c140f"/>
+        </svg>
+      `);
+    }
+
+    function previewHoverItem(instanceId) {
+      const item = state.releases.find(r => r.instanceId === instanceId);
+      const box = document.getElementById("hoverInspectorContent");
+      if (!item || !box) return;
+
+      const cover = item.coverImage || getCoverFallbackSvg();
+      const typeTag = item.mediaType === "vinyl" ? "⚫ VINYL" : item.mediaType === "cd" ? "💿 CD" : "📀";
+
+      box.innerHTML = `
+        <img src="${cover}" onerror="this.src='${getCoverFallbackSvg()}'" class="w-7 h-7 rounded object-cover border border-amber-500/40 shrink-0">
+        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 shrink-0">${typeTag}</span>
+        <span class="font-bold text-amber-200 truncate">${item.artist} – ${item.title}</span>
+        <span class="text-stone-400 text-[11px] shrink-0">${item.year ? `(${item.year})` : ""} • ${item.formatLabel}</span>
+      `;
+    }
+
+    function renderCabinetShelfUnit(items, kind) {
+      const isVinyl = kind === "vinyl";
+      const plankClass = isVinyl ? "shelf-plank-walnut" : "shelf-plank-oak";
+
+      if (items.length === 0) {
+        return `
+          <div class="shelf-cavity p-8 text-center text-xs text-stone-400">
+            Ebben a szekrényben nincs a szűrőknek megfelelő kiadvány.
+          </div>
+          <div class="${plankClass}"></div>
+        `;
+      }
+
+      // Borítós lemezbolti polc mód
+      if (state.shelfStyle === "covers") {
+        const perShelf = isVinyl ? 4 : 5;
+        const rows = chunkArray(items, perShelf);
+
+        return rows.map(row => `
+          <div class="shelf-cavity px-3.5 pt-4 pb-0">
+            <div class="grid ${isVinyl ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3 sm:grid-cols-5"} gap-3 items-end">
+              ${row.map(r => {
+                const cover = r.coverImage || getCoverFallbackSvg();
+                const isFav = !!state.userMeta[r.instanceId]?.favorite;
+                return `
+                  <div
+                    onmouseenter="previewHoverItem('${r.instanceId}')"
+                    onclick="openReleaseDetail('${r.instanceId}')"
+                    class="shelf-cover relative aspect-square rounded-t-md overflow-hidden border border-black/80 shadow-xl cursor-pointer group bg-stone-950"
+                  >
+                    <img src="${cover}" alt="${r.title}" loading="lazy" onerror="this.src='${getCoverFallbackSvg()}'" class="w-full h-full object-cover">
+                    <div class="absolute top-1.5 right-1.5 flex gap-1">
+                      ${r.isSpecial ? `<span class="bg-purple-950/90 text-purple-200 text-[9px] px-1 py-0.5 rounded">✨</span>` : ""}
+                      ${isFav ? `<span class="bg-amber-500 text-stone-950 text-[9px] font-bold px-1 py-0.5 rounded">⭐</span>` : ""}
+                    </div>
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/75 to-transparent p-2 pt-5 opacity-95 group-hover:opacity-100 transition">
+                      <div class="text-[10px] font-bold text-amber-300 truncate">${r.artist}</div>
+                      <div class="text-[11px] font-extrabold text-white truncate leading-tight">${r.title}</div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+          <div class="${plankClass}"></div>
+        `).join("");
+      }
+
+      // Reális polc + kihúzható gerincek mód (minden polcon az első 1-2 borító elölről látszik, mellette pedig az élére állított lemezek)
+      const perShelf = isVinyl ? 13 : 16;
+      const rows = chunkArray(items, perShelf);
+
+      return rows.map((row, rowIdx) => {
+        const featuredCount = isVinyl ? (row.length > 4 ? 2 : 1) : 1;
+        const featured = row.slice(0, featuredCount);
+        const spines = row.slice(featuredCount);
+        const shelfHeightClass = isVinyl ? "h-44 sm:h-48" : "h-36 sm:h-40";
+
+        return `
+          <div class="shelf-cavity px-3 pt-4 pb-0 relative">
+            <div class="flex items-end gap-1.5 sm:gap-2 ${shelfHeightClass} overflow-x-auto no-scrollbar">
+              <!-- Előre fordított kiemelt borítók a polc bal szélén -->
+              <div class="flex items-end gap-1.5 shrink-0 h-full pt-2">
+                ${featured.map(r => {
+                  const cover = r.coverImage || getCoverFallbackSvg();
+                  const isFav = !!state.userMeta[r.instanceId]?.favorite;
+                  return `
+                    <div
+                      onmouseenter="previewHoverItem('${r.instanceId}')"
+                      onclick="openReleaseDetail('${r.instanceId}')"
+                      class="shelf-cover relative h-[88%] aspect-square rounded-t-sm overflow-hidden border border-black/80 shadow-xl cursor-pointer group bg-stone-950 shrink-0"
+                    >
+                      <img src="${cover}" alt="${r.title}" loading="lazy" onerror="this.src='${getCoverFallbackSvg()}'" class="w-full h-full object-cover">
+                      ${isFav ? `<span class="absolute top-1 right-1 bg-amber-500 text-stone-950 text-[8px] font-bold px-1 rounded">⭐</span>` : ""}
+                      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/70 to-transparent p-1.5 pt-4">
+                        <div class="text-[9px] font-bold text-amber-300 truncate">${r.artist}</div>
+                        <div class="text-[10px] font-extrabold text-white truncate">${r.title}</div>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              <!-- Élire állított, kihúzható lemezgerincek (Spines) -->
+              <div class="flex items-end gap-[3px] flex-1 h-full pt-1 min-w-0">
+                ${spines.map(r => {
+                  const pal = getSpinePalette(r);
+                  const isFav = !!state.userMeta[r.instanceId]?.favorite;
+                  const thicknessClass = isVinyl
+                    ? (r.isSpecial ? "w-7 sm:w-8 h-[93%]" : "w-6 sm:w-7 h-[90%]")
+                    : "w-5 sm:w-6 h-[86%]";
+                  const shortLabel = `${r.artist} – ${r.title}`;
+
+                  return `
+                    <button
+                      type="button"
+                      onmouseenter="previewHoverItem('${r.instanceId}')"
+                      onclick="openReleaseDetail('${r.instanceId}')"
+                      title="${shortLabel} (${r.year || ''})"
+                      style="background: ${pal.bg}; color: ${pal.text}; border-left: 1px solid ${pal.border}; border-top: 1px solid ${pal.border};"
+                      class="spine-item ${thicknessClass} rounded-t-[3px] px-0.5 py-1.5 flex items-center justify-between overflow-hidden shadow-md cursor-pointer shrink-0 select-none"
+                    >
+                      <span class="text-[9px] sm:text-[10px] font-bold tracking-tight truncate max-h-[82%] leading-none">
+                        ${shortLabel}
+                      </span>
+                      <span class="text-[8px] opacity-75 font-mono-label shrink-0">
+                        ${isFav ? "★" : (r.year ? String(r.year).slice(-2) : "")}
+                      </span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <!-- Polc sorszám címke -->
+            <span class="absolute top-1.5 right-2.5 text-[9px] font-mono-label text-amber-200/25 pointer-events-none">
+              POLC #${rowIdx + 1}
+            </span>
+          </div>
+          <div class="${plankClass}"></div>
+        `;
+      }).join("");
+    }
+
     function renderAll() {
-      renderTopStats();
       renderGenrePills();
-      renderReleasesGrid();
+
+      const emptyState = document.getElementById("emptyState");
+      const cabinetsView = document.getElementById("view-cabinets");
+      const totalBadge = document.getElementById("totalCollectionBadge");
+
+      if (totalBadge) {
+        totalBadge.textContent = `Összesen: ${state.releases.length} db`;
+      }
+
+      if (state.releases.length === 0) {
+        emptyState.classList.remove("hidden");
+        cabinetsView.classList.add("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      if (state.activeTab !== "stats") {
+        cabinetsView.classList.remove("hidden");
+      }
+
+      const filtered = getBaseFilteredReleases();
+      const vinylItems = filtered.filter(r => r.mediaType === "vinyl");
+      const cdItems = filtered.filter(r => r.mediaType === "cd");
+
+      document.getElementById("vinylCounterBadge").textContent = `${vinylItems.length} db`;
+      document.getElementById("cdCounterBadge").textContent = `${cdItems.length} db`;
+
+      document.getElementById("vinylCabinetBody").innerHTML = renderCabinetShelfUnit(vinylItems, "vinyl");
+      document.getElementById("cdCabinetBody").innerHTML = renderCabinetShelfUnit(cdItems, "cd");
+
       if (state.activeTab === "stats") {
         renderStatsView();
       }
-    }
-
-    function renderTopStats() {
-      const total = state.releases.length;
-      const vinylCount = state.releases.filter(r => r.mediaType === "vinyl").length;
-      const cdCount = state.releases.filter(r => r.mediaType === "cd").length;
-      const specialCount = state.releases.filter(r => r.isSpecial).length;
-
-      document.getElementById("topStatsBar").innerHTML = `
-        <div onclick="switchTab('all')" class="bg-gray-900 border border-gray-800 hover:border-gray-700 rounded-xl p-2.5 cursor-pointer transition">
-          <div class="text-[10px] text-gray-400">Összes kiadvány</div>
-          <div class="text-base sm:text-lg font-extrabold text-white mt-0.5">${total} db</div>
-        </div>
-        <div onclick="switchTab('vinyl')" class="bg-amber-950/25 border border-amber-900/40 hover:border-amber-700/60 rounded-xl p-2.5 cursor-pointer transition">
-          <div class="text-[10px] text-amber-300">⚫ Vinyl</div>
-          <div class="text-base sm:text-lg font-extrabold text-amber-400 mt-0.5">${vinylCount} db</div>
-        </div>
-        <div onclick="switchTab('cd')" class="bg-sky-950/25 border border-sky-900/40 hover:border-sky-700/60 rounded-xl p-2.5 cursor-pointer transition">
-          <div class="text-[10px] text-sky-300">💿 CD</div>
-          <div class="text-base sm:text-lg font-extrabold text-sky-400 mt-0.5">${cdCount} db</div>
-        </div>
-        <div onclick="document.getElementById('filterSpecialOnly').click()" class="bg-purple-950/25 border border-purple-900/40 hover:border-purple-700/60 rounded-xl p-2.5 cursor-pointer transition">
-          <div class="text-[10px] text-purple-300">✨ Limitált / Színes</div>
-          <div class="text-base sm:text-lg font-extrabold text-purple-400 mt-0.5">${specialCount} db</div>
-        </div>
-      `;
     }
 
     function renderGenrePills() {
@@ -611,78 +917,9 @@
       document.getElementById("genreFilterPills").innerHTML = allPills.map(g => {
         const active = state.selectedGenre === g;
         return `
-          <button onclick="state.selectedGenre='${g.replace(/'/g, "\\'")}'; renderAll();" class="px-3.5 min-h-[36px] rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer shrink-0 transition ${
-            active ? "bg-amber-500 text-gray-950 font-bold" : "bg-gray-800 text-gray-300 hover:bg-gray-700"
+          <button onclick="state.selectedGenre='${g.replace(/'/g, "\\'")}'; renderAll();" class="px-3 min-h-[34px] rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer shrink-0 transition ${
+            active ? "bg-amber-500 text-stone-950 font-bold" : "bg-[#110c09] border border-amber-900/35 text-stone-300 hover:text-amber-200"
           }">${g}</button>
-        `;
-      }).join("");
-    }
-
-    function getCoverFallbackSvg(title) {
-      return "data:image/svg+xml;utf8," + encodeURIComponent(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
-          <rect width="400" height="400" fill="#131722"/>
-          <circle cx="200" cy="200" r="130" fill="#1e2433" stroke="#334155" stroke-width="6"/>
-          <circle cx="200" cy="200" r="42" fill="#f59e0b"/>
-          <circle cx="200" cy="200" r="12" fill="#131722"/>
-        </svg>
-      `);
-    }
-
-    function renderReleasesGrid() {
-      const grid = document.getElementById("releasesGrid");
-      const emptyState = document.getElementById("emptyState");
-
-      if (state.releases.length === 0) {
-        grid.innerHTML = "";
-        emptyState.classList.remove("hidden");
-        return;
-      }
-
-      emptyState.classList.add("hidden");
-      const list = getFilteredReleases();
-
-      if (list.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 text-xs text-gray-400">Nincs a szűrőknek megfelelő kiadvány.</div>`;
-        return;
-      }
-
-      grid.innerHTML = list.map(r => {
-        const cover = r.coverImage || getCoverFallbackSvg(r.title);
-        const isFav = !!state.userMeta[r.instanceId]?.favorite;
-        const badgeColor = r.mediaType === "vinyl"
-          ? "text-amber-300 border-amber-500/30"
-          : r.mediaType === "cd"
-            ? "text-sky-300 border-sky-500/30"
-            : "text-gray-300 border-gray-600/40";
-        const badgeText = r.mediaType === "vinyl" ? "⚫ VINYL" : r.mediaType === "cd" ? "💿 CD" : "📀 EGYÉB";
-
-        return `
-          <div onclick="openReleaseDetail('${r.instanceId}')" class="bg-gray-900 rounded-2xl overflow-hidden border border-gray-800 card-hover flex flex-col relative cursor-pointer group">
-            <span class="absolute top-2 left-2 z-10 bg-black/85 border ${badgeColor} text-[9px] font-extrabold px-2 py-0.5 rounded-md tracking-wider">
-              ${badgeText}
-            </span>
-
-            <div class="absolute top-2 right-2 z-10 flex items-center gap-1">
-              ${r.isSpecial ? `<span title="Limitált / Színes kiadás" class="bg-purple-950/90 border border-purple-500/40 text-purple-300 text-[10px] px-1.5 py-0.5 rounded-md">✨</span>` : ""}
-              ${isFav ? `<span class="bg-amber-500 text-gray-950 text-[10px] font-bold px-1.5 py-0.5 rounded-md">⭐</span>` : ""}
-            </div>
-
-            <div class="aspect-square bg-gray-950 overflow-hidden relative">
-              <img src="${cover}" alt="${r.title}" loading="lazy" onerror="this.src='${getCoverFallbackSvg(r.title)}'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-            </div>
-
-            <div class="p-2.5 flex-1 flex flex-col justify-between gap-1">
-              <div>
-                <div class="text-[11px] font-bold text-amber-400/90 truncate">${r.artist}</div>
-                <h4 class="font-bold text-xs line-clamp-2 text-white leading-snug mt-0.5">${r.title}</h4>
-              </div>
-              <div class="flex items-center justify-between text-[10px] text-gray-400 pt-1 border-t border-gray-800/70">
-                <span class="truncate">${r.year || "Év nincs"}</span>
-                <span class="truncate max-w-[65%] text-right text-gray-500">${(r.styles[0] || r.genres[0] || "")}</span>
-              </div>
-            </div>
-          </div>
         `;
       }).join("");
     }
@@ -705,7 +942,7 @@
     function renderDetailModalContent(item, full) {
       const cover = (full && full.images && full.images[0] && full.images[0].uri)
         ? full.images[0].uri
-        : (item.coverImage || getCoverFallbackSvg(item.title));
+        : (item.coverImage || getCoverFallbackSvg());
       const meta = state.userMeta[item.instanceId] || { favorite: false, note: "" };
 
       const tracklist = (full && Array.isArray(full.tracklist)) ? full.tracklist : [];
@@ -721,67 +958,63 @@
 
       return `
         <div class="relative">
-          <div class="h-28 sm:h-36 w-full overflow-hidden relative bg-gray-950">
+          <div class="h-28 sm:h-36 w-full overflow-hidden relative bg-stone-950">
             <img src="${cover}" class="w-full h-full object-cover opacity-25 blur-md scale-110">
-            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-gray-900"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-[#1b130e]"></div>
           </div>
           <button onclick="closeModal('detailModal')" class="absolute top-3 right-3 text-white w-9 h-9 flex items-center justify-center rounded-full bg-black/70 text-xl cursor-pointer">&times;</button>
         </div>
 
         <div class="p-4 sm:p-5 -mt-16 relative space-y-4">
           <div class="flex gap-4 items-end">
-            <img src="${cover}" onerror="this.src='${getCoverFallbackSvg(item.title)}'" class="w-28 h-28 sm:w-32 sm:h-32 object-cover rounded-2xl border-2 border-gray-800 shadow-2xl shrink-0 bg-gray-950">
+            <img src="${cover}" onerror="this.src='${getCoverFallbackSvg()}'" class="w-28 h-28 sm:w-32 sm:h-32 object-cover rounded-2xl border-2 border-amber-800/60 shadow-2xl shrink-0 bg-stone-950">
             <div class="min-w-0 pb-1 flex-1">
               <div class="text-xs font-bold text-amber-400 truncate">${item.artist}</div>
               <h3 class="text-base sm:text-xl font-extrabold text-white leading-snug mt-0.5">${item.title}</h3>
-              <p class="text-xs text-gray-400 mt-1">${item.year ? item.year + " • " : ""}${formatBoxes || item.formatLabel}</p>
+              <p class="text-xs text-stone-400 mt-1">${item.year ? item.year + " • " : ""}${formatBoxes || item.formatLabel}</p>
             </div>
           </div>
 
-          <!-- Quick Action Bar -->
           <div class="flex flex-wrap gap-2">
             <button onclick="toggleFavorite('${item.instanceId}')" class="flex-1 min-h-[40px] rounded-xl text-xs font-bold cursor-pointer border transition ${
               meta.favorite
-                ? "bg-amber-500 text-gray-950 border-amber-400"
-                : "bg-gray-950 text-amber-300 border-gray-800 hover:border-amber-500/40"
+                ? "bg-amber-500 text-stone-950 border-amber-400"
+                : "bg-[#110c09] text-amber-300 border-amber-900/40 hover:border-amber-500/40"
             }">
               ${meta.favorite ? "⭐ Kedvencnek jelölve" : "☆ Kedvencekhez adás"}
             </button>
-            <a href="https://www.discogs.com/release/${item.releaseId}" target="_blank" rel="noopener noreferrer" class="bg-gray-950 hover:bg-gray-800 text-gray-200 border border-gray-800 px-3.5 min-h-[40px] rounded-xl text-xs font-semibold flex items-center justify-center">
+            <a href="https://www.discogs.com/release/${item.releaseId}" target="_blank" rel="noopener noreferrer" class="bg-[#110c09] hover:bg-stone-900 text-stone-200 border border-amber-900/40 px-3.5 min-h-[40px] rounded-xl text-xs font-semibold flex items-center justify-center">
               Discogs ↗
             </a>
           </div>
 
-          <!-- Metadata Grid -->
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-            <div class="bg-gray-950 p-2.5 rounded-xl border border-gray-800">
-              <div class="text-gray-400 text-[10px]">Kiadó & Katalógus</div>
+            <div class="bg-[#110c09] p-2.5 rounded-xl border border-amber-900/35">
+              <div class="text-stone-400 text-[10px]">Kiadó & Katalógus</div>
               <div class="font-bold text-white mt-0.5 truncate">${item.labels[0] || "Nincs adat"} ${item.catno ? `(${item.catno})` : ""}</div>
             </div>
-            <div class="bg-gray-950 p-2.5 rounded-xl border border-gray-800">
-              <div class="text-gray-400 text-[10px]">Discogs Értékelés</div>
+            <div class="bg-[#110c09] p-2.5 rounded-xl border border-amber-900/35">
+              <div class="text-stone-400 text-[10px]">Discogs Értékelés</div>
               <div class="font-bold text-amber-400 mt-0.5">${rating ? "⭐ " + rating : (full ? "Nincs értékelés" : "Betöltés...")}</div>
             </div>
-            <div class="bg-gray-950 p-2.5 rounded-xl border border-gray-800 col-span-2 sm:col-span-1">
-              <div class="text-gray-400 text-[10px]">Piaci alsó ár</div>
+            <div class="bg-[#110c09] p-2.5 rounded-xl border border-amber-900/35 col-span-2 sm:col-span-1">
+              <div class="text-stone-400 text-[10px]">Piaci alsó ár</div>
               <div class="font-bold text-emerald-400 mt-0.5">${lowestPrice || (full ? "Nincs eladó példány" : "Betöltés...")}</div>
             </div>
           </div>
 
-          <!-- Personal Note -->
-          <div class="bg-gray-950 p-3 rounded-xl border border-gray-800 space-y-1.5 text-xs">
-            <label class="block text-[11px] font-semibold text-gray-400">📝 Saját megjegyzés (pl. kiadás állapota, honnan van)</label>
-            <input type="text" value="${(meta.note || "").replace(/"/g, "&quot;")}" onchange="updateItemNote('${item.instanceId}', this.value)" placeholder="Írj ide saját jegyzetet..." class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 min-h-[38px] text-white focus:outline-none focus:border-amber-400">
+          <div class="bg-[#110c09] p-3 rounded-xl border border-amber-900/35 space-y-1.5 text-xs">
+            <label class="block text-[11px] font-semibold text-stone-400">📝 Saját megjegyzés (pl. kiadás állapota, honnan van)</label>
+            <input type="text" value="${(meta.note || "").replace(/"/g, "&quot;")}" onchange="updateItemNote('${item.instanceId}', this.value)" placeholder="Írj ide saját jegyzetet..." class="w-full bg-[#1b130e] border border-amber-900/40 rounded-xl px-3 min-h-[38px] text-white focus:outline-none focus:border-amber-400">
           </div>
 
-          <!-- Tracklist -->
-          <div class="bg-gray-950 p-3.5 rounded-xl border border-gray-800 space-y-2">
+          <div class="bg-[#110c09] p-3.5 rounded-xl border border-amber-900/35 space-y-2">
             <div class="flex items-center justify-between">
-              <h4 class="text-xs font-bold text-white uppercase tracking-wider">🎵 Dallista (Tracklist)</h4>
-              <span class="text-[11px] text-gray-500">${tracklist.length ? tracklist.length + " tétel" : ""}</span>
+              <h4 class="text-xs font-bold text-amber-200 uppercase tracking-wider">🎵 Dallista (Tracklist)</h4>
+              <span class="text-[11px] text-stone-500">${tracklist.length ? tracklist.length + " tétel" : ""}</span>
             </div>
             ${tracklist.length > 0 ? `
-              <div class="divide-y divide-gray-800/70 max-h-64 overflow-y-auto pr-1">
+              <div class="divide-y divide-amber-950/60 max-h-64 overflow-y-auto pr-1">
                 ${tracklist.map(t => {
                   if (t.type_ === "heading") {
                     return `<div class="py-1.5 text-[11px] font-bold text-amber-400 uppercase tracking-wider">${t.title}</div>`;
@@ -789,24 +1022,23 @@
                   return `
                     <div class="py-1.5 flex items-center justify-between gap-2 text-xs">
                       <div class="flex items-center gap-2 min-w-0">
-                        <span class="text-gray-500 font-mono text-[11px] w-7 shrink-0">${t.position || "•"}</span>
-                        <span class="text-gray-200 truncate">${t.title}</span>
+                        <span class="text-stone-500 font-mono-label text-[11px] w-7 shrink-0">${t.position || "•"}</span>
+                        <span class="text-stone-200 truncate">${t.title}</span>
                       </div>
-                      <span class="text-gray-500 text-[11px] shrink-0">${t.duration || ""}</span>
+                      <span class="text-stone-500 text-[11px] shrink-0">${t.duration || ""}</span>
                     </div>
                   `;
                 }).join("")}
               </div>
-            ` : `<p class="text-xs text-gray-500 py-2">${full ? "Ehhez a kiadványhoz nincs rögzített dallista." : "⏳ Dallista letöltése Discogsról..."}</p>`}
+            ` : `<p class="text-xs text-stone-500 py-2">${full ? "Ehhez a kiadványhoz nincs rögzített dallista." : "⏳ Dallista letöltése Discogsról..."}</p>`}
           </div>
 
-          <!-- Discogs YouTube Links -->
           ${videos.length > 0 ? `
-            <div class="bg-gray-950 p-3 rounded-xl border border-gray-800 space-y-2 text-xs">
+            <div class="bg-[#110c09] p-3 rounded-xl border border-amber-900/35 space-y-2 text-xs">
               <div class="text-[11px] font-bold text-rose-300">▶️ Belehallgatás (YouTube)</div>
               <div class="space-y-1.5">
                 ${videos.map(v => `
-                  <a href="${v.uri}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between bg-gray-900 hover:bg-gray-800 border border-gray-800 px-3 py-2 rounded-xl text-gray-200 transition">
+                  <a href="${v.uri}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between bg-[#1b130e] hover:bg-stone-900 border border-amber-900/35 px-3 py-2 rounded-xl text-stone-200 transition">
                     <span class="truncate pr-2">${v.title}</span>
                     <span class="text-rose-400 font-bold shrink-0">Megnyit ↗</span>
                   </a>
@@ -815,10 +1047,9 @@
             </div>
           ` : ""}
 
-          <!-- Edition Notes -->
           ${notesText ? `
-            <div class="bg-gray-950/60 p-3 rounded-xl border border-gray-800/80 text-[11px] text-gray-400 leading-relaxed whitespace-pre-line">
-              <strong class="text-gray-300 block mb-1">Kiadási megjegyzések:</strong>${notesText}
+            <div class="bg-[#110c09]/70 p-3 rounded-xl border border-amber-900/30 text-[11px] text-stone-400 leading-relaxed whitespace-pre-line">
+              <strong class="text-stone-300 block mb-1">Kiadási megjegyzések:</strong>${notesText}
             </div>
           ` : ""}
         </div>
@@ -845,7 +1076,7 @@
       if (!state.userMeta[instanceId]) state.userMeta[instanceId] = { favorite: false, note: "" };
       state.userMeta[instanceId].favorite = !state.userMeta[instanceId].favorite;
       saveUserMeta();
-      renderReleasesGrid();
+      renderAll();
       openReleaseDetail(instanceId);
     }
 
@@ -870,8 +1101,8 @@
         const btn = document.getElementById(`spinMode-${m}`);
         if (!btn) return;
         btn.className = m === mode
-          ? "py-2 rounded-lg bg-amber-500 text-gray-950 font-bold cursor-pointer"
-          : "py-2 rounded-lg text-gray-400 cursor-pointer";
+          ? "py-2 rounded-lg bg-amber-500 text-stone-950 font-bold cursor-pointer"
+          : "py-2 rounded-lg text-stone-400 cursor-pointer";
       });
 
       let pool = state.releases;
@@ -880,17 +1111,20 @@
 
       const box = document.getElementById("spinResultBox");
       if (pool.length === 0) {
-        box.innerHTML = `<p class="text-xs text-gray-400 py-6">Ebben a kategóriában nincs kiadvány a polcodon.</p>`;
+        box.innerHTML = `<p class="text-xs text-stone-400 py-6">Ebben a szekrényben nincs kiadvány.</p>`;
         return;
       }
 
       const chosen = pool[Math.floor(Math.random() * pool.length)];
-      const cover = chosen.coverImage || getCoverFallbackSvg(chosen.title);
+      const cover = chosen.coverImage || getCoverFallbackSvg();
 
       box.innerHTML = `
-        <div class="relative w-44 h-44 mx-auto">
-          <img src="${cover}" onerror="this.src='${getCoverFallbackSvg(chosen.title)}'" class="w-44 h-44 object-cover rounded-2xl shadow-2xl border border-gray-700 mx-auto">
-          <span class="absolute -bottom-2 right-2 bg-gray-900 border border-amber-500/40 text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+        <div class="relative w-48 h-48 mx-auto flex items-center justify-center">
+          <!-- Forgó bakelit lemez a borító mögött -->
+          <div class="record-grooves w-44 h-44 rounded-full border border-stone-700 shadow-2xl flex items-center justify-center">
+            <img src="${cover}" onerror="this.src='${getCoverFallbackSvg()}'" class="w-20 h-20 rounded-full object-cover border-2 border-amber-500/70">
+          </div>
+          <span class="absolute bottom-1 right-1 bg-[#1b130e] border border-amber-500/40 text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow">
             ${chosen.mediaType === "vinyl" ? "⚫ Vinyl" : chosen.mediaType === "cd" ? "💿 CD" : "📀 Kiadvány"}
           </span>
         </div>
@@ -898,14 +1132,14 @@
         <div class="pt-1">
           <div class="text-xs font-bold text-amber-400">${chosen.artist}</div>
           <h4 class="text-base font-extrabold text-white mt-0.5 leading-snug">${chosen.title}</h4>
-          <p class="text-[11px] text-gray-400 mt-1">${chosen.year ? chosen.year + " • " : ""}${chosen.formatLabel}</p>
+          <p class="text-[11px] text-stone-400 mt-1">${chosen.year ? chosen.year + " • " : ""}${chosen.formatLabel}</p>
         </div>
 
         <div class="flex gap-2 pt-2">
-          <button onclick="spinRandom('${mode}')" class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold min-h-[42px] rounded-xl text-xs cursor-pointer">
+          <button onclick="spinRandom('${mode}')" class="flex-1 bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold min-h-[42px] rounded-xl text-xs cursor-pointer">
             🎲 Újrapörgetés
           </button>
-          <button onclick="closeModal('spinModal'); openReleaseDetail('${chosen.instanceId}')" class="flex-1 bg-gradient-to-r from-amber-400 to-rose-500 text-gray-950 font-bold min-h-[42px] rounded-xl text-xs cursor-pointer">
+          <button onclick="closeModal('spinModal'); openReleaseDetail('${chosen.instanceId}')" class="flex-1 bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 font-bold min-h-[42px] rounded-xl text-xs cursor-pointer">
             🎵 Dallista & Részletek
           </button>
         </div>
@@ -915,11 +1149,10 @@
     function renderStatsView() {
       const container = document.getElementById("statsContent");
       if (state.releases.length === 0) {
-        container.innerHTML = `<div class="col-span-full text-center text-xs text-gray-400 py-10">Szinkronizáld a Discogs gyűjteményedet a statisztikákhoz!</div>`;
+        container.innerHTML = `<div class="col-span-full text-center text-xs text-stone-400 py-10">Szinkronizáld a Discogs gyűjteményedet a statisztikákhoz!</div>`;
         return;
       }
 
-      // Top Artists
       const artistMap = new Map();
       const genreMap = new Map();
       const decadeMap = new Map();
@@ -941,16 +1174,16 @@
       const maxArtistCount = topArtists[0] ? topArtists[0][1] : 1;
 
       container.innerHTML = `
-        <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
-          <h3 class="text-sm font-bold text-white">🎤 Legtöbb kiadvány előadónként</h3>
+        <div class="bg-[#1b130e] border border-amber-900/40 rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-amber-100">🎤 Legtöbb kiadvány előadónként</h3>
           <div class="space-y-2.5">
             ${topArtists.map(([name, count]) => `
               <div class="space-y-1">
                 <div class="flex justify-between text-xs">
-                  <span class="text-gray-200 font-medium truncate pr-2">${name}</span>
+                  <span class="text-stone-200 font-medium truncate pr-2">${name}</span>
                   <span class="text-amber-400 font-bold shrink-0">${count} db</span>
                 </div>
-                <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
+                <div class="w-full h-1.5 bg-stone-800 rounded-full overflow-hidden">
                   <div class="h-full bg-gradient-to-r from-amber-400 to-rose-500 rounded-full" style="width: ${Math.round((count / maxArtistCount) * 100)}%"></div>
                 </div>
               </div>
@@ -958,24 +1191,24 @@
           </div>
         </div>
 
-        <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
-          <h3 class="text-sm font-bold text-white">🎸 Műfaji eloszlás</h3>
+        <div class="bg-[#1b130e] border border-amber-900/40 rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-amber-100">🎸 Műfaji eloszlás</h3>
           <div class="space-y-2">
             ${topGenres.map(([genre, count]) => `
-              <div class="flex items-center justify-between bg-gray-950 border border-gray-800/80 px-3 py-2 rounded-xl text-xs">
-                <span class="text-gray-200 font-medium">${genre}</span>
+              <div class="flex items-center justify-between bg-[#110c09] border border-amber-900/30 px-3 py-2 rounded-xl text-xs">
+                <span class="text-stone-200 font-medium">${genre}</span>
                 <span class="text-sky-400 font-bold">${count} db</span>
               </div>
             `).join("")}
           </div>
         </div>
 
-        <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
-          <h3 class="text-sm font-bold text-white">📅 Évtizedek szerint</h3>
+        <div class="bg-[#1b130e] border border-amber-900/40 rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-amber-100">📅 Évtizedek szerint</h3>
           <div class="space-y-2">
             ${sortedDecades.map(([dec, count]) => `
-              <div class="flex items-center justify-between bg-gray-950 border border-gray-800/80 px-3 py-2 rounded-xl text-xs">
-                <span class="text-gray-200 font-medium">${dec}</span>
+              <div class="flex items-center justify-between bg-[#110c09] border border-amber-900/30 px-3 py-2 rounded-xl text-xs">
+                <span class="text-stone-200 font-medium">${dec}</span>
                 <span class="text-purple-400 font-bold">${count} db</span>
               </div>
             `).join("")}
@@ -989,7 +1222,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `lemezpolc_jegyzetek_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `lemezszekreny_jegyzetek_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1016,11 +1249,11 @@
       state.activeTab = tab;
       localStorage.setItem("lp_active_tab", tab);
 
-      ["all", "vinyl", "cd", "stats"].forEach(t => {
+      ["room", "vinyl", "cd", "stats"].forEach(t => {
         const dBtn = document.getElementById(`tab-${t}`);
-        if (dBtn) dBtn.className = "tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap cursor-pointer";
+        if (dBtn) dBtn.className = "tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer";
         const mBtn = document.getElementById(`mob-tab-${t}`);
-        if (mBtn) mBtn.className = "mob-tab-btn flex flex-col items-center justify-center py-1.5 text-gray-400 active:scale-95 transition";
+        if (mBtn) mBtn.className = "mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition";
       });
 
       const activeD = document.getElementById(`tab-${tab}`);
@@ -1028,14 +1261,36 @@
       const activeM = document.getElementById(`mob-tab-${tab}`);
       if (activeM) activeM.className = "mob-tab-btn flex flex-col items-center justify-center py-1.5 text-amber-400 active:scale-95 transition";
 
+      const vinylWrap = document.getElementById("vinylCabinetWrapper");
+      const cdWrap = document.getElementById("cdCabinetWrapper");
+      const cabinetsView = document.getElementById("view-cabinets");
+      const statsView = document.getElementById("view-stats");
+      const controlBar = document.getElementById("controlBar");
+
       if (tab === "stats") {
-        document.getElementById("view-catalog").classList.add("hidden");
-        document.getElementById("view-stats").classList.remove("hidden");
+        cabinetsView.classList.add("hidden");
+        controlBar.classList.add("hidden");
+        statsView.classList.remove("hidden");
         renderStatsView();
       } else {
-        document.getElementById("view-stats").classList.add("hidden");
-        document.getElementById("view-catalog").classList.remove("hidden");
-        renderReleasesGrid();
+        statsView.classList.add("hidden");
+        controlBar.classList.remove("hidden");
+        if (state.releases.length > 0) cabinetsView.classList.remove("hidden");
+
+        if (tab === "room") {
+          vinylWrap.classList.remove("hidden");
+          cdWrap.classList.remove("hidden");
+          vinylWrap.className = "lg:col-span-7 space-y-2.5";
+          cdWrap.className = "lg:col-span-5 space-y-2.5";
+        } else if (tab === "vinyl") {
+          vinylWrap.classList.remove("hidden");
+          cdWrap.classList.add("hidden");
+          vinylWrap.className = "lg:col-span-12 space-y-2.5";
+        } else if (tab === "cd") {
+          cdWrap.classList.remove("hidden");
+          vinylWrap.classList.add("hidden");
+          cdWrap.className = "lg:col-span-12 space-y-2.5";
+        }
       }
 
       if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
