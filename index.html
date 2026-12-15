@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lemezpolc" />
+  <title>Lemezpolc – Vinyl & CD Katalógus</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #090b10;
+      color: #f3f4f6;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .brand-gradient {
+      background: linear-gradient(135deg, #f59e0b 0%, #fb7185 50%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .card-hover {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    @media (hover: hover) {
+      .card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65);
+      }
+    }
+    .header-safe {
+      padding-top: max(1.1rem, env(safe-area-inset-top));
+    }
+    .nav-bottom-safe {
+      padding-bottom: max(1.75rem, env(safe-area-inset-bottom));
+    }
+    .modal-bottom-safe {
+      padding-bottom: max(1.75rem, env(safe-area-inset-bottom));
+    }
+    .no-scrollbar {
+      -webkit-overflow-scrolling: touch;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spin {
+      animation: spinSlow 14s linear infinite;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f121a; }
+    ::-webkit-scrollbar-thumb { background: #262c3d; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen pb-28 md:pb-6">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-[#090b10]/95 backdrop-blur-md border-b border-gray-800/80 header-safe w-full">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Vinyl SVG Icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-9 h-9 rounded-xl border border-amber-500/30 shrink-0">
+            <rect width="512" height="512" rx="112" fill="#0f131f"/>
+            <defs>
+              <linearGradient id="vinylGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f59e0b"/>
+                <stop offset="50%" stop-color="#fb7185"/>
+                <stop offset="100%" stop-color="#c084fc"/>
+              </linearGradient>
+            </defs>
+            <circle cx="256" cy="256" r="168" fill="#161b26" stroke="url(#vinylGrad)" stroke-width="20"/>
+            <circle cx="256" cy="256" r="122" fill="none" stroke="#2d3548" stroke-width="6"/>
+            <circle cx="256" cy="256" r="88" fill="none" stroke="#2d3548" stroke-width="6"/>
+            <circle cx="256" cy="256" r="54" fill="url(#vinylGrad)"/>
+            <circle cx="256" cy="256" r="16" fill="#0f131f"/>
+          </svg>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-xl font-extrabold brand-gradient tracking-tight leading-tight truncate">LEMEZPOLC</h1>
+            <p id="headerSubtitle" class="text-[11px] sm:text-xs text-gray-400 truncate">Discogs Vinyl & CD Gyűjtemény</p>
+          </div>
+        </div>
+
+        <button onclick="openModal('settingsModal')" title="Beállítások" class="sm:hidden bg-gray-800/90 active:scale-95 text-gray-300 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl transition cursor-pointer shrink-0">
+          ⚙️
+        </button>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto overflow-x-auto no-scrollbar">
+        <button id="syncBtn" onclick="syncDiscogs()" title="Gyűjtemény frissítése Discogsról" class="bg-amber-500/20 border border-amber-500/40 active:scale-95 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold min-h-[38px] px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0">
+          🔄 <span>Discogs Szinkron</span>
+        </button>
+
+        <button onclick="openSpinModal()" class="flex-1 sm:flex-initial bg-rose-500/20 border border-rose-500/40 active:scale-95 hover:bg-rose-500/30 text-rose-300 font-semibold text-xs min-h-[38px] px-3.5 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0">
+          🎲 <span>Mi pörögjön?</span>
+        </button>
+
+        <button onclick="openModal('settingsModal')" title="Beállítások" class="hidden sm:flex bg-gray-800/90 active:scale-95 hover:bg-gray-700 text-gray-300 min-h-[38px] min-w-[38px] items-center justify-center rounded-xl transition cursor-pointer shrink-0">
+          ⚙️
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <nav class="hidden md:flex max-w-7xl mx-auto px-4 gap-6 text-sm font-medium border-t border-gray-800/60">
+      <button onclick="switchTab('all')" id="tab-all" class="tab-btn py-3 border-b-2 border-amber-400 text-amber-400 whitespace-nowrap cursor-pointer">
+        🎛️ Teljes polc
+      </button>
+      <button onclick="switchTab('vinyl')" id="tab-vinyl" class="tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap cursor-pointer">
+        ⚫ Vinyl (LP / 7")
+      </button>
+      <button onclick="switchTab('cd')" id="tab-cd" class="tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap cursor-pointer">
+        💿 CD
+      </button>
+      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap cursor-pointer">
+        📊 Statisztikák
+      </button>
+    </nav>
+  </header>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#090b10]/95 backdrop-blur-lg border-t border-gray-800 grid grid-cols-4 pt-1.5 nav-bottom-safe">
+    <button onclick="switchTab('all')" id="mob-tab-all" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-amber-400 active:scale-95 transition">
+      <span class="text-xl leading-none">🎛️</span>
+      <span class="text-[11px] font-semibold mt-1">Összes</span>
+    </button>
+    <button onclick="switchTab('vinyl')" id="mob-tab-vinyl" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-gray-400 active:scale-95 transition">
+      <span class="text-xl leading-none">⚫</span>
+      <span class="text-[11px] font-medium mt-1">Vinyl</span>
+    </button>
+    <button onclick="switchTab('cd')" id="mob-tab-cd" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-gray-400 active:scale-95 transition">
+      <span class="text-xl leading-none">💿</span>
+      <span class="text-[11px] font-medium mt-1">CD</span>
+    </button>
+    <button onclick="switchTab('stats')" id="mob-tab-stats" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-gray-400 active:scale-95 transition">
+      <span class="text-xl leading-none">📊</span>
+      <span class="text-[11px] font-medium mt-1">Statisztika</span>
+    </button>
+  </nav>
+
+  <!-- Status Banner -->
+  <div id="statusBanner" class="hidden bg-amber-950/90 border-b border-amber-700/50 text-amber-200 text-xs py-2 px-4 text-center break-words"></div>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-3.5 sm:px-4 py-4 sm:py-6">
+
+    <!-- Quick Stats Bar -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4 sm:mb-6" id="topStatsBar"></section>
+
+    <!-- CATALOG VIEW (All / Vinyl / CD) -->
+    <section id="view-catalog" class="space-y-4">
+      <div class="flex flex-col gap-2.5 bg-gray-900/75 p-3 rounded-2xl border border-gray-800/80">
+        <!-- Dynamic Genre Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="genreFilterPills"></div>
+
+        <!-- Sorting, Special Filters & Search -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <select id="sortSelect" onchange="renderAll()" class="bg-gray-950 border border-gray-700 rounded-xl px-2.5 min-h-[40px] text-xs text-amber-300 font-medium focus:outline-none focus:border-amber-400 shrink-0">
+            <option value="added_desc">🕒 Legújabb elöl</option>
+            <option value="artist_asc">🎤 Előadó (A–Z)</option>
+            <option value="title_asc">🔤 Album cím (A–Z)</option>
+            <option value="year_desc">📅 Legújabb kiadás</option>
+            <option value="year_asc">📅 Legrégebbi kiadás</option>
+          </select>
+
+          <label class="flex items-center gap-1.5 text-xs font-medium text-purple-300 cursor-pointer bg-purple-950/30 border border-purple-900/40 px-3 min-h-[40px] rounded-xl shrink-0">
+            <input type="checkbox" id="filterSpecialOnly" onchange="renderAll()" class="accent-purple-500 w-4 h-4 rounded">
+            <span>✨ Limitált / Színes</span>
+          </label>
+
+          <label class="flex items-center gap-1.5 text-xs font-medium text-amber-300 cursor-pointer bg-amber-950/30 border border-amber-900/40 px-3 min-h-[40px] rounded-xl shrink-0">
+            <input type="checkbox" id="filterFavoritesOnly" onchange="renderAll()" class="accent-amber-500 w-4 h-4 rounded">
+            <span>⭐ Kedvencek</span>
+          </label>
+
+          <input type="text" id="searchInput" oninput="renderAll()" placeholder="Keresés előadóra, címre, kiadóra..." class="w-full min-w-0 sm:flex-1 bg-gray-950 border border-gray-700 rounded-xl px-3 min-h-[40px] text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden bg-gray-900/60 border border-dashed border-gray-800 rounded-3xl p-8 text-center max-w-lg mx-auto space-y-3">
+        <div class="text-4xl">💿</div>
+        <h3 class="text-base sm:text-lg font-bold text-white">Még nincs betöltve a gyűjteményed</h3>
+        <p class="text-xs text-gray-400 leading-relaxed">
+          Add meg a Discogs felhasználónevedet a Beállításokban, és egyetlen kattintással behúzza az összes bakelitedet és CD-det!
+        </p>
+        <button onclick="openModal('settingsModal')" class="bg-gradient-to-r from-amber-400 to-rose-500 text-gray-950 font-bold text-xs px-5 min-h-[42px] rounded-xl cursor-pointer">
+          ⚙️ Discogs összekötése
+        </button>
+      </div>
+
+      <!-- Releases Grid (Square 1:1 album covers!) -->
+      <div id="releasesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-4"></div>
+    </section>
+
+    <!-- STATS VIEW -->
+    <section id="view-stats" class="hidden space-y-4">
+      <div id="statsContent" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- RELEASE DETAIL MODAL -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-gray-900 border-t sm:border border-gray-700 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden modal-bottom-safe">
+      <div id="detailModalContent" class="overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- RANDOM SPIN MODAL ("Mi pörögjön?") -->
+  <div id="spinModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-gray-900 border-t sm:border border-gray-700 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto modal-bottom-safe">
+      <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">🎲 Mi pörögjön ma este?</h3>
+          <p class="text-xs text-gray-400">Véletlenszerű választás a polcodról</p>
+        </div>
+        <button onclick="closeModal('spinModal')" class="text-gray-400 hover:text-white w-9 h-9 flex items-center justify-center rounded-full bg-gray-800 text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-3 bg-gray-950 p-1 rounded-xl border border-gray-800 text-xs font-semibold">
+        <button onclick="spinRandom('all')" id="spinMode-all" class="py-2 rounded-lg bg-amber-500 text-gray-950 font-bold cursor-pointer">🎛️ Bármi</button>
+        <button onclick="spinRandom('vinyl')" id="spinMode-vinyl" class="py-2 rounded-lg text-gray-400 cursor-pointer">⚫ Csak Vinyl</button>
+        <button onclick="spinRandom('cd')" id="spinMode-cd" class="py-2 rounded-lg text-gray-400 cursor-pointer">💿 Csak CD</button>
+      </div>
+
+      <div id="spinResultBox" class="bg-gray-950 border border-gray-800 rounded-2xl p-4 text-center space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-gray-900 border-t sm:border border-gray-700 rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto modal-bottom-safe">
+      <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+        <h3 class="font-bold text-lg text-white">⚙️ Discogs & Polc Beállítások</h3>
+        <button onclick="closeModal('settingsModal')" class="text-gray-400 hover:text-white w-9 h-9 flex items-center justify-center rounded-full bg-gray-800 text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-gray-300 font-semibold mb-1">Discogs Felhasználónév *</label>
+          <input type="text" id="cfgUsername" placeholder="pl. robertmezei" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
+        </div>
+
+        <div>
+          <label class="block text-gray-300 font-semibold mb-1">Discogs Personal Access Token (ajánlott a borítókhoz)</label>
+          <input type="password" id="cfgToken" placeholder="pl. aBcDeFgHiJkLmNoPqRsTuVwXyZ..." class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
+          <p class="text-[11px] text-gray-400 mt-1 leading-relaxed">
+            A Discogs a nagy felbontású albumborítókat és a piaci árakat csak tokennel adja ki. 10 másodperc alatt generálhatsz egyet itt:
+            <a href="https://www.discogs.com/settings/developers" target="_blank" rel="noopener noreferrer" class="text-amber-400 underline font-medium">discogs.com/settings/developers ↗</a> → <i>Generate new token</i>.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-gray-950 p-3 rounded-2xl border border-gray-800 space-y-2 text-xs">
+        <div class="font-semibold text-gray-300">💾 Saját jegyzetek & kedvencek mentése</div>
+        <div class="flex gap-2">
+          <button type="button" onclick="exportUserMeta()" class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold min-h-[38px] rounded-xl cursor-pointer">
+            📤 Export (JSON)
+          </button>
+          <label class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold min-h-[38px] rounded-xl cursor-pointer flex items-center justify-center">
+            📥 Import
+            <input type="file" accept=".json" onchange="importUserMeta(event)" class="hidden">
+          </label>
+        </div>
+      </div>
+
+      <button onclick="saveSettingsAndSync()" class="w-full bg-gradient-to-r from-amber-400 to-rose-500 active:scale-95 text-gray-950 font-bold min-h-[46px] rounded-xl text-xs cursor-pointer">
+        ✅ Mentés és gyűjtemény letöltése
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      releases: [],
+      detailsCache: {}, // releaseId -> full Discogs release object
+      userMeta: {},     // instanceId/releaseId -> { favorite: bool, note: string }
+      activeTab: localStorage.getItem("lp_active_tab") || "all",
+      selectedGenre: "Összes",
+      lastUpdated: null
+    };
+
+    let config = {
+      username: "",
+      token: ""
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadConfig();
+      loadLocalState();
+
+      if (state.activeTab && ["all", "vinyl", "cd", "stats"].includes(state.activeTab)) {
+        switchTab(state.activeTab, false);
+      }
+
+      if (!config.username) {
+        showBanner("👋 Üdv a Lemezpolcon! Add meg a Discogs felhasználónevedet a ⚙️ Beállításokban a gyűjteményed betöltéséhez.");
+      }
+
+      renderAll();
+    });
+
+    function loadConfig() {
+      const saved = localStorage.getItem("lp_cfg");
+      if (saved) {
+        try {
+          config = { ...config, ...JSON.parse(saved) };
+        } catch (e) {}
+      }
+      document.getElementById("cfgUsername").value = config.username || "";
+      document.getElementById("cfgToken").value = config.token || "";
+      if (config.username) {
+        document.getElementById("headerSubtitle").textContent = `@${config.username} • Vinyl & CD Gyűjtemény`;
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem("lp_releases");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.releases = parsed.releases || [];
+          state.lastUpdated = parsed.lastUpdated || null;
+        }
+      } catch (e) {}
+
+      try {
+        const cacheRaw = localStorage.getItem("lp_details_cache");
+        if (cacheRaw) state.detailsCache = JSON.parse(cacheRaw);
+      } catch (e) {}
+
+      try {
+        const metaRaw = localStorage.getItem("lp_user_meta");
+        if (metaRaw) state.userMeta = JSON.parse(metaRaw);
+      } catch (e) {}
+    }
+
+    function saveLocalReleases() {
+      try {
+        localStorage.setItem("lp_releases", JSON.stringify({
+          releases: state.releases,
+          lastUpdated: state.lastUpdated
+        }));
+      } catch (e) {}
+    }
+
+    function saveUserMeta() {
+      try {
+        localStorage.setItem("lp_user_meta", JSON.stringify(state.userMeta));
+      } catch (e) {}
+    }
+
+    async function saveSettingsAndSync() {
+      config.username = document.getElementById("cfgUsername").value.trim();
+      config.token = document.getElementById("cfgToken").value.trim();
+      localStorage.setItem("lp_cfg", JSON.stringify(config));
+
+      if (config.username) {
+        document.getElementById("headerSubtitle").textContent = `@${config.username} • Vinyl & CD Gyűjtemény`;
+      }
+
+      closeModal("settingsModal");
+      if (config.username) {
+        await syncDiscogs();
+      }
+    }
+
+    function cleanArtistName(name) {
+      // Discogs sokszor tesz sorszámot az azonos nevű előadók mögé, pl. "Powerwolf (2)" -> "Powerwolf"
+      return (name || "Ismeretlen előadó").replace(/\s*\(\d+\)$/, "").trim();
+    }
+
+    function detectMediaCategory(formats = []) {
+      const names = (formats || []).map(f => (f.name || "").toLowerCase());
+      if (names.some(n => n.includes("vinyl") || n.includes("lp") || n.includes("lathe"))) return "vinyl";
+      if (names.some(n => n.includes("cd") || n.includes("sacd") || n.includes("cDr"))) return "cd";
+      return "other";
+    }
+
+    function detectSpecialEdition(formats = []) {
+      const specialKeywords = ["limited", "colored", "coloured", "picture disc", "deluxe", "box set", "numbered", "splatter", "marbled", "clear", "gold", "red", "blue", "white", "etched", "gatefold", "180g"];
+      const allDesc = [];
+      for (const f of formats || []) {
+        if (f.text) allDesc.push(f.text.toLowerCase());
+        if (Array.isArray(f.descriptions)) {
+          f.descriptions.forEach(d => allDesc.push(d.toLowerCase()));
+        }
+      }
+      const joined = allDesc.join(" ");
+      return specialKeywords.some(kw => joined.includes(kw));
+    }
+
+    function formatSummaryLabel(formats = []) {
+      if (!formats || !formats.length) return "Kiadvány";
+      const first = formats[0];
+      const name = first.name || "Kiadvány";
+      const qty = Number(first.qty) > 1 ? `${first.qty}×` : "";
+      const descs = (first.descriptions || []).slice(0, 2).join(", ");
+      const text = first.text ? ` • ${first.text}` : "";
+      return `${qty}${name}${descs ? " (" + descs + ")" : ""}${text}`;
+    }
+
+    function mapDiscogsItem(raw) {
+      const info = raw.basic_information || {};
+      const artists = (info.artists || []).map(a => cleanArtistName(a.name)).join(", ") || "Ismeretlen előadó";
+      const labels = (info.labels || []).map(l => l.name).filter(Boolean);
+      const catnos = (info.labels || []).map(l => l.catno).filter(c => c && c !== "none");
+      const formats = info.formats || [];
+      const mediaType = detectMediaCategory(formats);
+      const isSpecial = detectSpecialEdition(formats);
+
+      return {
+        instanceId: String(raw.instance_id || raw.id),
+        releaseId: info.id,
+        dateAdded: raw.date_added || "",
+        title: info.title || "Cím nélkül",
+        artist: artists,
+        year: info.year || 0,
+        coverImage: info.cover_image || info.thumb || "",
+        thumb: info.thumb || info.cover_image || "",
+        genres: info.genres || [],
+        styles: info.styles || [],
+        labels: [...new Set(labels)],
+        catno: catnos[0] || "",
+        formats,
+        mediaType,
+        isSpecial,
+        formatLabel: formatSummaryLabel(formats)
+      };
+    }
+
+    async function syncDiscogs() {
+      if (!config.username) {
+        openModal("settingsModal");
+        return;
+      }
+
+      const btn = document.getElementById("syncBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `⏳ <span>Szinkron...</span>`;
+      }
+
+      const tokenParam = config.token ? `&token=${encodeURIComponent(config.token)}` : "";
+      let page = 1;
+      let totalPages = 1;
+      const collected = [];
+
+      try {
+        while (page <= totalPages) {
+          showBanner(`🔄 Discogs gyűjtemény letöltése (${page}/${totalPages}. oldal)...`);
+          const url = `https://api.discogs.com/users/${encodeURIComponent(config.username)}/collection/folders/0/releases?page=${page}&per_page=100&sort=added&sort_order=desc${tokenParam}`;
+          const res = await fetch(url);
+
+          if (!res.ok) {
+            if (res.status === 404) {
+              throw new Error("Nem található ilyen Discogs felhasználó.");
+            } else if (res.status === 401 || res.status === 403) {
+              throw new Error("A gyűjtemény privát vagy hibás a token. Ellenőrizd a Beállításokban!");
+            } else if (res.status === 429) {
+              throw new Error("Túl sok lekérés (Discogs limit) – várj fél percet és próbáld újra.");
+            } else {
+              throw new Error(`Discogs API hiba (${res.status})`);
+            }
+          }
+
+          const data = await res.json();
+          totalPages = (data.pagination && data.pagination.pages) ? data.pagination.pages : 1;
+          const items = (data.releases || []).map(mapDiscogsItem);
+          collected.push(...items);
+
+          page++;
+          if (page <= totalPages) {
+            await new Promise(r => setTimeout(r, 900)); // Rate-limit védelem
+          }
+        }
+
+        state.releases = collected;
+        state.lastUpdated = new Date().toISOString();
+        saveLocalReleases();
+        renderAll();
+
+        showBanner(`✅ Sikeres szinkron! ${collected.length} kiadvány betöltve a polcra.`);
+        setTimeout(hideBanner, 3500);
+      } catch (err) {
+        showBanner(`⚠️ ${err.message || "Hiba a Discogs szinkronizálás közben."}`);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `🔄 <span>Discogs Szinkron</span>`;
+        }
+      }
+    }
+
+    function getFilteredReleases() {
+      const search = document.getElementById("searchInput").value.toLowerCase().trim();
+      const specialOnly = document.getElementById("filterSpecialOnly").checked;
+      const favOnly = document.getElementById("filterFavoritesOnly").checked;
+      const sortMode = document.getElementById("sortSelect").value;
+
+      let list = [...state.releases];
+
+      if (state.activeTab === "vinyl") {
+        list = list.filter(r => r.mediaType === "vinyl");
+      } else if (state.activeTab === "cd") {
+        list = list.filter(r => r.mediaType === "cd");
+      }
+
+      if (state.selectedGenre !== "Összes") {
+        list = list.filter(r => (r.genres || []).includes(state.selectedGenre));
+      }
+
+      if (specialOnly) {
+        list = list.filter(r => r.isSpecial);
+      }
+
+      if (favOnly) {
+        list = list.filter(r => state.userMeta[r.instanceId]?.favorite);
+      }
+
+      if (search) {
+        list = list.filter(r =>
+          r.title.toLowerCase().includes(search) ||
+          r.artist.toLowerCase().includes(search) ||
+          (r.labels || []).some(l => l.toLowerCase().includes(search)) ||
+          (r.catno || "").toLowerCase().includes(search) ||
+          (r.styles || []).some(s => s.toLowerCase().includes(search))
+        );
+      }
+
+      if (sortMode === "artist_asc") {
+        list.sort((a, b) => a.artist.localeCompare(b.artist, "hu") || (a.year - b.year));
+      } else if (sortMode === "title_asc") {
+        list.sort((a, b) => a.title.localeCompare(b.title, "hu"));
+      } else if (sortMode === "year_desc") {
+        list.sort((a, b) => (b.year || 0) - (a.year || 0));
+      } else if (sortMode === "year_asc") {
+        list.sort((a, b) => (a.year || 9999) - (b.year || 9999));
+      }
+
+      return list;
+    }
+
+    function renderAll() {
+      renderTopStats();
+      renderGenrePills();
+      renderReleasesGrid();
+      if (state.activeTab === "stats") {
+        renderStatsView();
+      }
+    }
+
+    function renderTopStats() {
+      const total = state.releases.length;
+      const vinylCount = state.releases.filter(r => r.mediaType === "vinyl").length;
+      const cdCount = state.releases.filter(r => r.mediaType === "cd").length;
+      const specialCount = state.releases.filter(r => r.isSpecial).length;
+
+      document.getElementById("topStatsBar").innerHTML = `
+        <div onclick="switchTab('all')" class="bg-gray-900 border border-gray-800 hover:border-gray-700 rounded-xl p-2.5 cursor-pointer transition">
+          <div class="text-[10px] text-gray-400">Összes kiadvány</div>
+          <div class="text-base sm:text-lg font-extrabold text-white mt-0.5">${total} db</div>
+        </div>
+        <div onclick="switchTab('vinyl')" class="bg-amber-950/25 border border-amber-900/40 hover:border-amber-700/60 rounded-xl p-2.5 cursor-pointer transition">
+          <div class="text-[10px] text-amber-300">⚫ Vinyl</div>
+          <div class="text-base sm:text-lg font-extrabold text-amber-400 mt-0.5">${vinylCount} db</div>
+        </div>
+        <div onclick="switchTab('cd')" class="bg-sky-950/25 border border-sky-900/40 hover:border-sky-700/60 rounded-xl p-2.5 cursor-pointer transition">
+          <div class="text-[10px] text-sky-300">💿 CD</div>
+          <div class="text-base sm:text-lg font-extrabold text-sky-400 mt-0.5">${cdCount} db</div>
+        </div>
+        <div onclick="document.getElementById('filterSpecialOnly').click()" class="bg-purple-950/25 border border-purple-900/40 hover:border-purple-700/60 rounded-xl p-2.5 cursor-pointer transition">
+          <div class="text-[10px] text-purple-300">✨ Limitált / Színes</div>
+          <div class="text-base sm:text-lg font-extrabold text-purple-400 mt-0.5">${specialCount} db</div>
+        </div>
+      `;
+    }
+
+    function renderGenrePills() {
+      const genreCounts = new Map();
+      for (const r of state.releases) {
+        for (const g of r.genres || []) {
+          genreCounts.set(g, (genreCounts.get(g) || 0) + 1);
+        }
+      }
+      const sortedGenres = [...genreCounts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(entry => entry[0]);
+
+      const allPills = ["Összes", ...sortedGenres];
+      document.getElementById("genreFilterPills").innerHTML = allPills.map(g => {
+        const active = state.selectedGenre === g;
+        return `
+          <button onclick="state.selectedGenre='${g.replace(/'/g, "\\'")}'; renderAll();" class="px-3.5 min-h-[36px] rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer shrink-0 transition ${
+            active ? "bg-amber-500 text-gray-950 font-bold" : "bg-gray-800 text-gray-300 hover:bg-gray-700"
+          }">${g}</button>
+        `;
+      }).join("");
+    }
+
+    function getCoverFallbackSvg(title) {
+      return "data:image/svg+xml;utf8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+          <rect width="400" height="400" fill="#131722"/>
+          <circle cx="200" cy="200" r="130" fill="#1e2433" stroke="#334155" stroke-width="6"/>
+          <circle cx="200" cy="200" r="42" fill="#f59e0b"/>
+          <circle cx="200" cy="200" r="12" fill="#131722"/>
+        </svg>
+      `);
+    }
+
+    function renderReleasesGrid() {
+      const grid = document.getElementById("releasesGrid");
+      const emptyState = document.getElementById("emptyState");
+
+      if (state.releases.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      const list = getFilteredReleases();
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-xs text-gray-400">Nincs a szűrőknek megfelelő kiadvány.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(r => {
+        const cover = r.coverImage || getCoverFallbackSvg(r.title);
+        const isFav = !!state.userMeta[r.instanceId]?.favorite;
+        const badgeColor = r.mediaType === "vinyl"
+          ? "text-amber-300 border-amber-500/30"
+          : r.mediaType === "cd"
+            ? "text-sky-300 border-sky-500/30"
+            : "text-gray-300 border-gray-600/40";
+        const badgeText = r.mediaType === "vinyl" ? "⚫ VINYL" : r.mediaType === "cd" ? "💿 CD" : "📀 EGYÉB";
+
+        return `
+          <div onclick="openReleaseDetail('${r.instanceId}')" class="bg-gray-900 rounded-2xl overflow-hidden border border-gray-800 card-hover flex flex-col relative cursor-pointer group">
+            <span class="absolute top-2 left-2 z-10 bg-black/85 border ${badgeColor} text-[9px] font-extrabold px-2 py-0.5 rounded-md tracking-wider">
+              ${badgeText}
+            </span>
+
+            <div class="absolute top-2 right-2 z-10 flex items-center gap-1">
+              ${r.isSpecial ? `<span title="Limitált / Színes kiadás" class="bg-purple-950/90 border border-purple-500/40 text-purple-300 text-[10px] px-1.5 py-0.5 rounded-md">✨</span>` : ""}
+              ${isFav ? `<span class="bg-amber-500 text-gray-950 text-[10px] font-bold px-1.5 py-0.5 rounded-md">⭐</span>` : ""}
+            </div>
+
+            <div class="aspect-square bg-gray-950 overflow-hidden relative">
+              <img src="${cover}" alt="${r.title}" loading="lazy" onerror="this.src='${getCoverFallbackSvg(r.title)}'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+            </div>
+
+            <div class="p-2.5 flex-1 flex flex-col justify-between gap-1">
+              <div>
+                <div class="text-[11px] font-bold text-amber-400/90 truncate">${r.artist}</div>
+                <h4 class="font-bold text-xs line-clamp-2 text-white leading-snug mt-0.5">${r.title}</h4>
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-gray-400 pt-1 border-t border-gray-800/70">
+                <span class="truncate">${r.year || "Év nincs"}</span>
+                <span class="truncate max-w-[65%] text-right text-gray-500">${(r.styles[0] || r.genres[0] || "")}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function fetchReleaseFullDetails(releaseId) {
+      if (state.detailsCache[releaseId]) {
+        return state.detailsCache[releaseId];
+      }
+      const tokenParam = config.token ? `?token=${encodeURIComponent(config.token)}` : "";
+      const res = await fetch(`https://api.discogs.com/releases/${releaseId}${tokenParam}`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      state.detailsCache[releaseId] = data;
+      try {
+        localStorage.setItem("lp_details_cache", JSON.stringify(state.detailsCache));
+      } catch (e) {}
+      return data;
+    }
+
+    function renderDetailModalContent(item, full) {
+      const cover = (full && full.images && full.images[0] && full.images[0].uri)
+        ? full.images[0].uri
+        : (item.coverImage || getCoverFallbackSvg(item.title));
+      const meta = state.userMeta[item.instanceId] || { favorite: false, note: "" };
+
+      const tracklist = (full && Array.isArray(full.tracklist)) ? full.tracklist : [];
+      const rating = full?.community?.rating?.average ? `${full.community.rating.average.toFixed(2)} / 5 (${full.community.rating.count})` : null;
+      const lowestPrice = full?.lowest_price != null ? `${full.lowest_price.toFixed(2)} €-tól` : null;
+      const notesText = full?.notes || "";
+      const videos = (full && Array.isArray(full.videos)) ? full.videos.slice(0, 3) : [];
+
+      const formatBoxes = (item.formats || []).map(f => {
+        const parts = [f.name, ...(f.descriptions || []), f.text].filter(Boolean);
+        return parts.join(" • ");
+      }).join(" | ");
+
+      return `
+        <div class="relative">
+          <div class="h-28 sm:h-36 w-full overflow-hidden relative bg-gray-950">
+            <img src="${cover}" class="w-full h-full object-cover opacity-25 blur-md scale-110">
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-gray-900"></div>
+          </div>
+          <button onclick="closeModal('detailModal')" class="absolute top-3 right-3 text-white w-9 h-9 flex items-center justify-center rounded-full bg-black/70 text-xl cursor-pointer">&times;</button>
+        </div>
+
+        <div class="p-4 sm:p-5 -mt-16 relative space-y-4">
+          <div class="flex gap-4 items-end">
+            <img src="${cover}" onerror="this.src='${getCoverFallbackSvg(item.title)}'" class="w-28 h-28 sm:w-32 sm:h-32 object-cover rounded-2xl border-2 border-gray-800 shadow-2xl shrink-0 bg-gray-950">
+            <div class="min-w-0 pb-1 flex-1">
+              <div class="text-xs font-bold text-amber-400 truncate">${item.artist}</div>
+              <h3 class="text-base sm:text-xl font-extrabold text-white leading-snug mt-0.5">${item.title}</h3>
+              <p class="text-xs text-gray-400 mt-1">${item.year ? item.year + " • " : ""}${formatBoxes || item.formatLabel}</p>
+            </div>
+          </div>
+
+          <!-- Quick Action Bar -->
+          <div class="flex flex-wrap gap-2">
+            <button onclick="toggleFavorite('${item.instanceId}')" class="flex-1 min-h-[40px] rounded-xl text-xs font-bold cursor-pointer border transition ${
+              meta.favorite
+                ? "bg-amber-500 text-gray-950 border-amber-400"
+                : "bg-gray-950 text-amber-300 border-gray-800 hover:border-amber-500/40"
+            }">
+              ${meta.favorite ? "⭐ Kedvencnek jelölve" : "☆ Kedvencekhez adás"}
+            </button>
+            <a href="https://www.discogs.com/release/${item.releaseId}" target="_blank" rel="noopener noreferrer" class="bg-gray-950 hover:bg-gray-800 text-gray-200 border border-gray-800 px-3.5 min-h-[40px] rounded-xl text-xs font-semibold flex items-center justify-center">
+              Discogs ↗
+            </a>
+          </div>
+
+          <!-- Metadata Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+            <div class="bg-gray-950 p-2.5 rounded-xl border border-gray-800">
+              <div class="text-gray-400 text-[10px]">Kiadó & Katalógus</div>
+              <div class="font-bold text-white mt-0.5 truncate">${item.labels[0] || "Nincs adat"} ${item.catno ? `(${item.catno})` : ""}</div>
+            </div>
+            <div class="bg-gray-950 p-2.5 rounded-xl border border-gray-800">
+              <div class="text-gray-400 text-[10px]">Discogs Értékelés</div>
+              <div class="font-bold text-amber-400 mt-0.5">${rating ? "⭐ " + rating : (full ? "Nincs értékelés" : "Betöltés...")}</div>
+            </div>
+            <div class="bg-gray-950 p-2.5 rounded-xl border border-gray-800 col-span-2 sm:col-span-1">
+              <div class="text-gray-400 text-[10px]">Piaci alsó ár</div>
+              <div class="font-bold text-emerald-400 mt-0.5">${lowestPrice || (full ? "Nincs eladó példány" : "Betöltés...")}</div>
+            </div>
+          </div>
+
+          <!-- Personal Note -->
+          <div class="bg-gray-950 p-3 rounded-xl border border-gray-800 space-y-1.5 text-xs">
+            <label class="block text-[11px] font-semibold text-gray-400">📝 Saját megjegyzés (pl. kiadás állapota, honnan van)</label>
+            <input type="text" value="${(meta.note || "").replace(/"/g, "&quot;")}" onchange="updateItemNote('${item.instanceId}', this.value)" placeholder="Írj ide saját jegyzetet..." class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 min-h-[38px] text-white focus:outline-none focus:border-amber-400">
+          </div>
+
+          <!-- Tracklist -->
+          <div class="bg-gray-950 p-3.5 rounded-xl border border-gray-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-white uppercase tracking-wider">🎵 Dallista (Tracklist)</h4>
+              <span class="text-[11px] text-gray-500">${tracklist.length ? tracklist.length + " tétel" : ""}</span>
+            </div>
+            ${tracklist.length > 0 ? `
+              <div class="divide-y divide-gray-800/70 max-h-64 overflow-y-auto pr-1">
+                ${tracklist.map(t => {
+                  if (t.type_ === "heading") {
+                    return `<div class="py-1.5 text-[11px] font-bold text-amber-400 uppercase tracking-wider">${t.title}</div>`;
+                  }
+                  return `
+                    <div class="py-1.5 flex items-center justify-between gap-2 text-xs">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-gray-500 font-mono text-[11px] w-7 shrink-0">${t.position || "•"}</span>
+                        <span class="text-gray-200 truncate">${t.title}</span>
+                      </div>
+                      <span class="text-gray-500 text-[11px] shrink-0">${t.duration || ""}</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : `<p class="text-xs text-gray-500 py-2">${full ? "Ehhez a kiadványhoz nincs rögzített dallista." : "⏳ Dallista letöltése Discogsról..."}</p>`}
+          </div>
+
+          <!-- Discogs YouTube Links -->
+          ${videos.length > 0 ? `
+            <div class="bg-gray-950 p-3 rounded-xl border border-gray-800 space-y-2 text-xs">
+              <div class="text-[11px] font-bold text-rose-300">▶️ Belehallgatás (YouTube)</div>
+              <div class="space-y-1.5">
+                ${videos.map(v => `
+                  <a href="${v.uri}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between bg-gray-900 hover:bg-gray-800 border border-gray-800 px-3 py-2 rounded-xl text-gray-200 transition">
+                    <span class="truncate pr-2">${v.title}</span>
+                    <span class="text-rose-400 font-bold shrink-0">Megnyit ↗</span>
+                  </a>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+
+          <!-- Edition Notes -->
+          ${notesText ? `
+            <div class="bg-gray-950/60 p-3 rounded-xl border border-gray-800/80 text-[11px] text-gray-400 leading-relaxed whitespace-pre-line">
+              <strong class="text-gray-300 block mb-1">Kiadási megjegyzések:</strong>${notesText}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    async function openReleaseDetail(instanceId) {
+      const item = state.releases.find(r => r.instanceId === instanceId);
+      if (!item) return;
+
+      const cached = state.detailsCache[item.releaseId] || null;
+      document.getElementById("detailModalContent").innerHTML = renderDetailModalContent(item, cached);
+      openModal("detailModal");
+
+      if (!cached && item.releaseId) {
+        const full = await fetchReleaseFullDetails(item.releaseId);
+        if (full && !document.getElementById("detailModal").classList.contains("hidden")) {
+          document.getElementById("detailModalContent").innerHTML = renderDetailModalContent(item, full);
+        }
+      }
+    }
+
+    function toggleFavorite(instanceId) {
+      if (!state.userMeta[instanceId]) state.userMeta[instanceId] = { favorite: false, note: "" };
+      state.userMeta[instanceId].favorite = !state.userMeta[instanceId].favorite;
+      saveUserMeta();
+      renderReleasesGrid();
+      openReleaseDetail(instanceId);
+    }
+
+    function updateItemNote(instanceId, text) {
+      if (!state.userMeta[instanceId]) state.userMeta[instanceId] = { favorite: false, note: "" };
+      state.userMeta[instanceId].note = text.trim();
+      saveUserMeta();
+    }
+
+    function openSpinModal() {
+      if (state.releases.length === 0) {
+        openModal("settingsModal");
+        return;
+      }
+      const defaultMode = (state.activeTab === "vinyl" || state.activeTab === "cd") ? state.activeTab : "all";
+      openModal("spinModal");
+      spinRandom(defaultMode);
+    }
+
+    function spinRandom(mode = "all") {
+      ["all", "vinyl", "cd"].forEach(m => {
+        const btn = document.getElementById(`spinMode-${m}`);
+        if (!btn) return;
+        btn.className = m === mode
+          ? "py-2 rounded-lg bg-amber-500 text-gray-950 font-bold cursor-pointer"
+          : "py-2 rounded-lg text-gray-400 cursor-pointer";
+      });
+
+      let pool = state.releases;
+      if (mode === "vinyl") pool = pool.filter(r => r.mediaType === "vinyl");
+      if (mode === "cd") pool = pool.filter(r => r.mediaType === "cd");
+
+      const box = document.getElementById("spinResultBox");
+      if (pool.length === 0) {
+        box.innerHTML = `<p class="text-xs text-gray-400 py-6">Ebben a kategóriában nincs kiadvány a polcodon.</p>`;
+        return;
+      }
+
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      const cover = chosen.coverImage || getCoverFallbackSvg(chosen.title);
+
+      box.innerHTML = `
+        <div class="relative w-44 h-44 mx-auto">
+          <img src="${cover}" onerror="this.src='${getCoverFallbackSvg(chosen.title)}'" class="w-44 h-44 object-cover rounded-2xl shadow-2xl border border-gray-700 mx-auto">
+          <span class="absolute -bottom-2 right-2 bg-gray-900 border border-amber-500/40 text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+            ${chosen.mediaType === "vinyl" ? "⚫ Vinyl" : chosen.mediaType === "cd" ? "💿 CD" : "📀 Kiadvány"}
+          </span>
+        </div>
+
+        <div class="pt-1">
+          <div class="text-xs font-bold text-amber-400">${chosen.artist}</div>
+          <h4 class="text-base font-extrabold text-white mt-0.5 leading-snug">${chosen.title}</h4>
+          <p class="text-[11px] text-gray-400 mt-1">${chosen.year ? chosen.year + " • " : ""}${chosen.formatLabel}</p>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button onclick="spinRandom('${mode}')" class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold min-h-[42px] rounded-xl text-xs cursor-pointer">
+            🎲 Újrapörgetés
+          </button>
+          <button onclick="closeModal('spinModal'); openReleaseDetail('${chosen.instanceId}')" class="flex-1 bg-gradient-to-r from-amber-400 to-rose-500 text-gray-950 font-bold min-h-[42px] rounded-xl text-xs cursor-pointer">
+            🎵 Dallista & Részletek
+          </button>
+        </div>
+      `;
+    }
+
+    function renderStatsView() {
+      const container = document.getElementById("statsContent");
+      if (state.releases.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center text-xs text-gray-400 py-10">Szinkronizáld a Discogs gyűjteményedet a statisztikákhoz!</div>`;
+        return;
+      }
+
+      // Top Artists
+      const artistMap = new Map();
+      const genreMap = new Map();
+      const decadeMap = new Map();
+
+      for (const r of state.releases) {
+        artistMap.set(r.artist, (artistMap.get(r.artist) || 0) + 1);
+        for (const g of r.genres || []) {
+          genreMap.set(g, (genreMap.get(g) || 0) + 1);
+        }
+        if (r.year && r.year >= 1950) {
+          const dec = `${Math.floor(r.year / 10) * 10}-es évek`;
+          decadeMap.set(dec, (decadeMap.get(dec) || 0) + 1);
+        }
+      }
+
+      const topArtists = [...artistMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+      const topGenres = [...genreMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+      const sortedDecades = [...decadeMap.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+      const maxArtistCount = topArtists[0] ? topArtists[0][1] : 1;
+
+      container.innerHTML = `
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-white">🎤 Legtöbb kiadvány előadónként</h3>
+          <div class="space-y-2.5">
+            ${topArtists.map(([name, count]) => `
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="text-gray-200 font-medium truncate pr-2">${name}</span>
+                  <span class="text-amber-400 font-bold shrink-0">${count} db</span>
+                </div>
+                <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-amber-400 to-rose-500 rounded-full" style="width: ${Math.round((count / maxArtistCount) * 100)}%"></div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-white">🎸 Műfaji eloszlás</h3>
+          <div class="space-y-2">
+            ${topGenres.map(([genre, count]) => `
+              <div class="flex items-center justify-between bg-gray-950 border border-gray-800/80 px-3 py-2 rounded-xl text-xs">
+                <span class="text-gray-200 font-medium">${genre}</span>
+                <span class="text-sky-400 font-bold">${count} db</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-white">📅 Évtizedek szerint</h3>
+          <div class="space-y-2">
+            ${sortedDecades.map(([dec, count]) => `
+              <div class="flex items-center justify-between bg-gray-950 border border-gray-800/80 px-3 py-2 rounded-xl text-xs">
+                <span class="text-gray-200 font-medium">${dec}</span>
+                <span class="text-purple-400 font-bold">${count} db</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function exportUserMeta() {
+      const blob = new Blob([JSON.stringify(state.userMeta, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lemezpolc_jegyzetek_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importUserMeta(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          state.userMeta = { ...state.userMeta, ...imported };
+          saveUserMeta();
+          renderAll();
+          alert("✅ Jegyzetek és kedvencek sikeresen betöltve!");
+        } catch (e) {
+          alert("❌ Hibás JSON fájl!");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function switchTab(tab, scroll = true) {
+      state.activeTab = tab;
+      localStorage.setItem("lp_active_tab", tab);
+
+      ["all", "vinyl", "cd", "stats"].forEach(t => {
+        const dBtn = document.getElementById(`tab-${t}`);
+        if (dBtn) dBtn.className = "tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap cursor-pointer";
+        const mBtn = document.getElementById(`mob-tab-${t}`);
+        if (mBtn) mBtn.className = "mob-tab-btn flex flex-col items-center justify-center py-1.5 text-gray-400 active:scale-95 transition";
+      });
+
+      const activeD = document.getElementById(`tab-${tab}`);
+      if (activeD) activeD.className = "tab-btn py-3 border-b-2 border-amber-400 text-amber-400 whitespace-nowrap cursor-pointer";
+      const activeM = document.getElementById(`mob-tab-${tab}`);
+      if (activeM) activeM.className = "mob-tab-btn flex flex-col items-center justify-center py-1.5 text-amber-400 active:scale-95 transition";
+
+      if (tab === "stats") {
+        document.getElementById("view-catalog").classList.add("hidden");
+        document.getElementById("view-stats").classList.remove("hidden");
+        renderStatsView();
+      } else {
+        document.getElementById("view-stats").classList.add("hidden");
+        document.getElementById("view-catalog").classList.remove("hidden");
+        renderReleasesGrid();
+      }
+
+      if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+    function showBanner(msg) {
+      const b = document.getElementById("statusBanner");
+      b.textContent = msg;
+      b.classList.remove("hidden");
+    }
+    function hideBanner() { document.getElementById("statusBanner").classList.add("hidden"); }
+  </script>
+</body>
+</html>
