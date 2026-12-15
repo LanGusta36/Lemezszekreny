@@ -10,7 +10,6 @@
   <meta name="apple-mobile-web-app-title" content="Lemezszekrény" />
   <title>Lemezszekrény – Interaktív Vinyl & CD Polc</title>
 
-  <!-- Böngészőfül és kezdőképernyő ikon (SVG Favicon) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2323160e'/%3E%3Ccircle cx='242' cy='256' r='156' fill='%23111' stroke='%23f59e0b' stroke-width='20'/%3E%3Ccircle cx='242' cy='256' r='102' fill='none' stroke='%2333261e' stroke-width='6'/%3E%3Ccircle cx='242' cy='256' r='52' fill='%23f97316'/%3E%3Ccircle cx='242' cy='256' r='15' fill='%23111'/%3E%3Cpath d='M398 126v145l-48 48' fill='none' stroke='%23e7d7c9' stroke-width='20' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='398' cy='126' r='22' fill='%23fbbf24'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2323160e'/%3E%3Ccircle cx='242' cy='256' r='156' fill='%23111' stroke='%23f59e0b' stroke-width='20'/%3E%3Ccircle cx='242' cy='256' r='52' fill='%23f97316'/%3E%3Ccircle cx='242' cy='256' r='15' fill='%23111'/%3E%3C/svg%3E" />
 
@@ -40,8 +39,6 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-
-    /* Fa textúrák és szekrény stílusok */
     .cabinet-walnut {
       background:
         repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 9px),
@@ -76,8 +73,6 @@
       border-top: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 8px 14px rgba(0, 0, 0, 0.75);
     }
-
-    /* Gerinc (Spine) interakció */
     .spine-item {
       writing-mode: vertical-rl;
       text-orientation: mixed;
@@ -96,8 +91,6 @@
       box-shadow: 0 20px 32px rgba(0, 0, 0, 0.95) !important;
       filter: brightness(1.25) !important;
     }
-
-    /* Borító kártya a polcon */
     .shelf-cover {
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
     }
@@ -106,8 +99,6 @@
       z-index: 30;
       box-shadow: 0 16px 28px rgba(0, 0, 0, 0.85);
     }
-
-    /* 3D Kihúzó Repülő Tok Animáció */
     #pullOutStage {
       perspective: 1200px;
     }
@@ -125,8 +116,6 @@
     #pullOutDisc {
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
     }
-
-    /* Forgó bakelit a sorsolóban */
     @keyframes spinRecord {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
@@ -137,7 +126,6 @@
         radial-gradient(circle, #18181b 0%, #09090b 100%);
       animation: spinRecord 18s linear infinite;
     }
-
     .header-safe {
       padding-top: max(1rem, env(safe-area-inset-top));
     }
@@ -153,7 +141,6 @@
       scrollbar-width: none;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
-
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #140e0a; }
     ::-webkit-scrollbar-thumb { background: #4a2e1d; border-radius: 4px; }
@@ -166,7 +153,6 @@
     <div class="max-w-7xl mx-auto px-3.5 sm:px-5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
       <div class="flex items-center justify-between gap-2 min-w-0">
         <div class="flex items-center gap-3 min-w-0">
-          <!-- Vinyl & CD Cabinet Header Emblem -->
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border border-amber-500/40 shadow-lg shrink-0">
             <rect width="512" height="512" rx="112" fill="#23160e"/>
             <defs>
@@ -198,39 +184,37 @@
           </div>
         </div>
 
-        <button onclick="openModal('settingsModal')" title="Beállítások" class="sm:hidden bg-amber-950/70 border border-amber-800/50 active:scale-95 text-amber-200 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl transition cursor-pointer shrink-0">
+        <button type="button" onclick="openModal('settingsModal')" title="Beállítások" class="sm:hidden bg-amber-950/70 border border-amber-800/50 active:scale-95 text-amber-200 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl transition cursor-pointer shrink-0">
           ⚙️
         </button>
       </div>
 
-      <!-- Action Buttons -->
       <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto overflow-x-auto no-scrollbar">
-        <button id="syncBtn" onclick="syncDiscogs()" title="Gyűjtemény frissítése Discogsról" class="bg-amber-500/20 border border-amber-500/40 active:scale-95 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold min-h-[38px] px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0">
+        <button type="button" id="syncBtn" onclick="syncDiscogs()" title="Gyűjtemény frissítése Discogsról" class="bg-amber-500/20 border border-amber-500/40 active:scale-95 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold min-h-[38px] px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0">
           🔄 <span>Discogs Szinkron</span>
         </button>
 
-        <button onclick="openSpinModal()" class="flex-1 sm:flex-initial bg-gradient-to-r from-amber-500/25 to-rose-500/25 border border-rose-500/40 active:scale-95 hover:brightness-110 text-rose-200 font-semibold text-xs min-h-[38px] px-3.5 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0">
+        <button type="button" onclick="openSpinModal()" class="flex-1 sm:flex-initial bg-gradient-to-r from-amber-500/25 to-rose-500/25 border border-rose-500/40 active:scale-95 hover:brightness-110 text-rose-200 font-semibold text-xs min-h-[38px] px-3.5 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0">
           🎲 <span>Mi pörögjön?</span>
         </button>
 
-        <button onclick="openModal('settingsModal')" title="Beállítások" class="hidden sm:flex bg-amber-950/60 border border-amber-800/40 active:scale-95 hover:bg-amber-900/60 text-amber-200 min-h-[38px] min-w-[38px] items-center justify-center rounded-xl transition cursor-pointer shrink-0">
+        <button type="button" onclick="openModal('settingsModal')" title="Beállítások" class="hidden sm:flex bg-amber-950/60 border border-amber-800/40 active:scale-95 hover:bg-amber-900/60 text-amber-200 min-h-[38px] min-w-[38px] items-center justify-center rounded-xl transition cursor-pointer shrink-0">
           ⚙️
         </button>
       </div>
     </div>
 
-    <!-- Desktop Room Navigation -->
     <nav class="hidden md:flex max-w-7xl mx-auto px-5 gap-6 text-sm font-medium border-t border-amber-900/30">
-      <button onclick="switchTab('room')" id="tab-room" class="tab-btn py-3 border-b-2 border-amber-400 text-amber-400 whitespace-nowrap cursor-pointer">
+      <button type="button" onclick="switchTab('room')" id="tab-room" class="tab-btn py-3 border-b-2 border-amber-400 text-amber-400 whitespace-nowrap cursor-pointer">
         🏠 Mindkét Szekrény
       </button>
-      <button onclick="switchTab('vinyl')" id="tab-vinyl" class="tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer">
+      <button type="button" onclick="switchTab('vinyl')" id="tab-vinyl" class="tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer">
         ⚫ Vinyles Szekrény
       </button>
-      <button onclick="switchTab('cd')" id="tab-cd" class="tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer">
+      <button type="button" onclick="switchTab('cd')" id="tab-cd" class="tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer">
         💿 CD-s Szekrény
       </button>
-      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer">
+      <button type="button" onclick="switchTab('stats')" id="tab-stats" class="tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer">
         📊 Gyűjtemény Statisztika
       </button>
     </nav>
@@ -238,19 +222,19 @@
 
   <!-- Mobile Bottom Navigation -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#140e0a]/95 backdrop-blur-lg border-t border-amber-900/40 grid grid-cols-4 pt-1.5 nav-bottom-safe">
-    <button onclick="switchTab('room')" id="mob-tab-room" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-amber-400 active:scale-95 transition">
+    <button type="button" onclick="switchTab('room')" id="mob-tab-room" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-amber-400 active:scale-95 transition">
       <span class="text-xl leading-none">🏠</span>
       <span class="text-[11px] font-semibold mt-1">Szoba</span>
     </button>
-    <button onclick="switchTab('vinyl')" id="mob-tab-vinyl" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
+    <button type="button" onclick="switchTab('vinyl')" id="mob-tab-vinyl" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
       <span class="text-xl leading-none">⚫</span>
       <span class="text-[11px] font-medium mt-1">Vinyl</span>
     </button>
-    <button onclick="switchTab('cd')" id="mob-tab-cd" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
+    <button type="button" onclick="switchTab('cd')" id="mob-tab-cd" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
       <span class="text-xl leading-none">💿</span>
       <span class="text-[11px] font-medium mt-1">CD</span>
     </button>
-    <button onclick="switchTab('stats')" id="mob-tab-stats" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
+    <button type="button" onclick="switchTab('stats')" id="mob-tab-stats" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
       <span class="text-xl leading-none">📊</span>
       <span class="text-[11px] font-medium mt-1">Statisztika</span>
     </button>
@@ -268,10 +252,10 @@
 
       <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
         <div class="flex bg-[#110c09] p-1 rounded-xl border border-amber-900/40 text-xs font-semibold shrink-0">
-          <button onclick="setShelfStyle('spine')" id="styleBtn-spine" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-stone-950 font-bold cursor-pointer transition">
+          <button type="button" onclick="setShelfStyle('spine')" id="styleBtn-spine" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-stone-950 font-bold cursor-pointer transition">
             📚 Csak gerincek
           </button>
-          <button onclick="setShelfStyle('covers')" id="styleBtn-covers" class="px-2.5 py-1.5 rounded-lg text-stone-400 hover:text-amber-200 cursor-pointer transition">
+          <button type="button" onclick="setShelfStyle('covers')" id="styleBtn-covers" class="px-2.5 py-1.5 rounded-lg text-stone-400 hover:text-amber-200 cursor-pointer transition">
             🖼️ Borítók a polcon
           </button>
         </div>
@@ -294,7 +278,20 @@
           <span>⭐ Kedvencek</span>
         </label>
 
-        <input type="text" id="searchInput" oninput="renderAll()" placeholder="Keresés a polcokon..." class="w-full min-w-0 sm:flex-1 bg-[#110c09] border border-amber-900/40 rounded-xl px-3 min-h-[38px] text-base sm:text-xs text-amber-50 placeholder-stone-500 focus:outline-none focus:border-amber-400">
+        <input
+          type="search"
+          id="searchInput"
+          name="shelf_filter_query"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          data-lpignore="true"
+          data-form-type="other"
+          oninput="renderAll()"
+          placeholder="Keresés a polcokon..."
+          class="w-full min-w-0 sm:flex-1 bg-[#110c09] border border-amber-900/40 rounded-xl px-3 min-h-[38px] text-base sm:text-xs text-amber-50 placeholder-stone-500 focus:outline-none focus:border-amber-400"
+        >
       </div>
     </section>
 
@@ -314,14 +311,13 @@
       <p class="text-xs text-stone-400 leading-relaxed">
         Add meg a Discogs felhasználónevedet a Beállításokban, és az oldal feltölti a Vinyles és a CD-s szekrényedet a saját lemezeiddel!
       </p>
-      <button onclick="openModal('settingsModal')" class="bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 font-bold text-xs px-5 min-h-[42px] rounded-xl cursor-pointer">
+      <button type="button" onclick="openModal('settingsModal')" class="bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 font-bold text-xs px-5 min-h-[42px] rounded-xl cursor-pointer">
         ⚙️ Discogs összekötése
       </button>
     </div>
 
     <!-- CABINETS ROOM VIEW -->
     <section id="view-cabinets" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- VINYL CABINET -->
       <div id="vinylCabinetWrapper" class="lg:col-span-7 space-y-2.5">
         <div class="flex items-center justify-between px-1">
           <div class="flex items-center gap-2">
@@ -335,11 +331,9 @@
             0 db
           </span>
         </div>
-
         <div id="vinylCabinetBody" class="cabinet-walnut rounded-2xl overflow-hidden"></div>
       </div>
 
-      <!-- CD CABINET -->
       <div id="cdCabinetWrapper" class="lg:col-span-5 space-y-2.5">
         <div class="flex items-center justify-between px-1">
           <div class="flex items-center gap-2">
@@ -353,7 +347,6 @@
             0 db
           </span>
         </div>
-
         <div id="cdCabinetBody" class="cabinet-oak rounded-2xl overflow-hidden"></div>
       </div>
     </section>
@@ -387,7 +380,7 @@
     </div>
   </div>
 
-  <!-- RANDOM SPIN MODAL ("Mi pörögjön?") -->
+  <!-- RANDOM SPIN MODAL -->
   <div id="spinModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-[#1b130e] border-t sm:border border-amber-800/50 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto modal-bottom-safe shadow-2xl">
       <div class="flex items-center justify-between border-b border-amber-900/40 pb-3">
@@ -395,13 +388,13 @@
           <h3 class="text-base sm:text-lg font-extrabold text-amber-100">🎲 Mi pörögjön ma este?</h3>
           <p class="text-xs text-stone-400">Véletlenszerű választás a szekrényeidről</p>
         </div>
-        <button onclick="closeModal('spinModal')" class="text-stone-400 hover:text-white w-9 h-9 flex items-center justify-center rounded-full bg-stone-800 text-xl leading-none cursor-pointer">&times;</button>
+        <button type="button" onclick="closeModal('spinModal')" class="text-stone-400 hover:text-white w-9 h-9 flex items-center justify-center rounded-full bg-stone-800 text-xl leading-none cursor-pointer">&times;</button>
       </div>
 
       <div class="grid grid-cols-3 bg-[#110c09] p-1 rounded-xl border border-amber-900/40 text-xs font-semibold">
-        <button onclick="spinRandom('all')" id="spinMode-all" class="py-2 rounded-lg bg-amber-500 text-stone-950 font-bold cursor-pointer">🎛️ Bármi</button>
-        <button onclick="spinRandom('vinyl')" id="spinMode-vinyl" class="py-2 rounded-lg text-stone-400 cursor-pointer">⚫ Csak Vinyl</button>
-        <button onclick="spinRandom('cd')" id="spinMode-cd" class="py-2 rounded-lg text-stone-400 cursor-pointer">💿 Csak CD</button>
+        <button type="button" onclick="spinRandom('all')" id="spinMode-all" class="py-2 rounded-lg bg-amber-500 text-stone-950 font-bold cursor-pointer">🎛️ Bármi</button>
+        <button type="button" onclick="spinRandom('vinyl')" id="spinMode-vinyl" class="py-2 rounded-lg text-stone-400 cursor-pointer">⚫ Csak Vinyl</button>
+        <button type="button" onclick="spinRandom('cd')" id="spinMode-cd" class="py-2 rounded-lg text-stone-400 cursor-pointer">💿 Csak CD</button>
       </div>
 
       <div id="spinResultBox" class="bg-[#110c09] border border-amber-900/40 rounded-2xl p-4 text-center space-y-3"></div>
@@ -413,18 +406,18 @@
     <div class="bg-[#1b130e] border-t sm:border border-amber-800/50 rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto modal-bottom-safe shadow-2xl">
       <div class="flex items-center justify-between border-b border-amber-900/40 pb-3">
         <h3 class="font-bold text-lg text-amber-100">⚙️ Discogs & Szekrény Beállítások</h3>
-        <button onclick="closeModal('settingsModal')" class="text-stone-400 hover:text-white w-9 h-9 flex items-center justify-center rounded-full bg-stone-800 text-xl leading-none cursor-pointer">&times;</button>
+        <button type="button" onclick="closeModal('settingsModal')" class="text-stone-400 hover:text-white w-9 h-9 flex items-center justify-center rounded-full bg-stone-800 text-xl leading-none cursor-pointer">&times;</button>
       </div>
 
       <div class="space-y-3 text-xs">
         <div>
           <label class="block text-amber-200 font-semibold mb-1">Discogs Felhasználónév *</label>
-          <input type="text" id="cfgUsername" placeholder="pl. robertmezei" class="w-full bg-[#110c09] border border-amber-900/40 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
+          <input type="text" id="cfgUsername" autocomplete="off" placeholder="pl. robertmezei" class="w-full bg-[#110c09] border border-amber-900/40 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
         </div>
 
         <div>
           <label class="block text-amber-200 font-semibold mb-1">Discogs Personal Access Token (borítókhoz & gyűjtemény értékéhez)</label>
-          <input type="password" id="cfgToken" placeholder="pl. aBcDeFgHiJkLmNoPqRsTuVwXyZ..." class="w-full bg-[#110c09] border border-amber-900/40 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
+          <input type="password" id="cfgToken" autocomplete="new-password" placeholder="pl. aBcDeFgHiJkLmNoPqRsTuVwXyZ..." class="w-full bg-[#110c09] border border-amber-900/40 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
           <p class="text-[11px] text-stone-400 mt-1 leading-relaxed">
             A Discogs a nagy felbontású albumborítókat és a gyűjteményed becsült értékét csak tokennel adja ki:
             <a href="https://www.discogs.com/settings/developers" target="_blank" rel="noopener noreferrer" class="text-amber-400 underline font-medium">discogs.com/settings/developers ↗</a> → <i>Generate new token</i>.
@@ -445,7 +438,7 @@
         </div>
       </div>
 
-      <button onclick="saveSettingsAndSync()" class="w-full bg-gradient-to-r from-amber-400 to-orange-500 active:scale-95 text-stone-950 font-bold min-h-[46px] rounded-xl text-xs cursor-pointer">
+      <button type="button" onclick="saveSettingsAndSync()" class="w-full bg-gradient-to-r from-amber-400 to-orange-500 active:scale-95 text-stone-950 font-bold min-h-[46px] rounded-xl text-xs cursor-pointer">
         ✅ Mentés és polcok feltöltése
       </button>
     </div>
@@ -465,6 +458,13 @@
       { bg: "linear-gradient(180deg, #831843 0%, #500724 100%)", text: "#fdf2f8", border: "#9d174d" }
     ];
 
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
     let state = {
       releases: [],
       detailsCache: {},
@@ -482,8 +482,8 @@
         source: "alapértelmezett",
         updatedAt: null
       },
-      activeTab: localStorage.getItem("lp_active_tab") || "room",
-      shelfStyle: localStorage.getItem("lp_shelf_style") || "spine",
+      activeTab: safeGetStorage("lp_active_tab") || "room",
+      shelfStyle: safeGetStorage("lp_shelf_style") || "spine",
       selectedGenre: "Összes",
       lastUpdated: null,
       isPullingOut: false,
@@ -495,87 +495,98 @@
       token: ""
     };
 
-    window.addEventListener("DOMContentLoaded", () => {
-      loadConfig();
-      loadLocalState();
-      setShelfStyle(state.shelfStyle, false);
-      fetchExchangeRates();
+    function initApp() {
+      try {
+        loadConfig();
+        loadLocalState();
+        setShelfStyle(state.shelfStyle, false);
 
-      if (state.activeTab && ["room", "vinyl", "cd", "stats"].includes(state.activeTab)) {
-        switchTab(state.activeTab, false);
+        const searchEl = document.getElementById("searchInput");
+        if (searchEl && searchEl.value) {
+          searchEl.value = "";
+        }
+
+        if (state.activeTab && ["room", "vinyl", "cd", "stats"].includes(state.activeTab)) {
+          switchTab(state.activeTab, false);
+        }
+
+        if (!config.username) {
+          showBanner("👋 Üdv a Lemezszekrényben! Add meg a Discogs felhasználónevedet a ⚙️ Beállításokban a polcok feltöltéséhez.");
+        }
+
+        renderAll();
+        fetchExchangeRates();
+      } catch (err) {
+        console.error("Init error:", err);
       }
+    }
 
-      if (!config.username) {
-        showBanner("👋 Üdv a Lemezszekrényben! Add meg a Discogs felhasználónevedet a ⚙️ Beállításokban a polcok feltöltéséhez.");
-      }
-
-      renderAll();
-    });
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
 
     function loadConfig() {
-      const saved = localStorage.getItem("lp_cfg");
+      const saved = safeGetStorage("lp_cfg");
       if (saved) {
         try {
           config = { ...config, ...JSON.parse(saved) };
         } catch (e) {}
       }
-      document.getElementById("cfgUsername").value = config.username || "";
-      document.getElementById("cfgToken").value = config.token || "";
+      const uEl = document.getElementById("cfgUsername");
+      const tEl = document.getElementById("cfgToken");
+      if (uEl) uEl.value = config.username || "";
+      if (tEl) tEl.value = config.token || "";
       if (config.username) {
-        document.getElementById("headerSubtitle").textContent = `@${config.username} • Vinyl & CD Szekrények`;
+        const sub = document.getElementById("headerSubtitle");
+        if (sub) sub.textContent = `@${config.username} • Vinyl & CD Szekrények`;
       }
     }
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem("lp_releases");
+        const raw = safeGetStorage("lp_releases");
         if (raw) {
           const parsed = JSON.parse(raw);
-          state.releases = parsed.releases || [];
+          state.releases = Array.isArray(parsed.releases) ? parsed.releases : [];
           state.lastUpdated = parsed.lastUpdated || null;
           state.collectionValue = parsed.collectionValue || null;
         }
       } catch (e) {}
 
       try {
-        const cacheRaw = localStorage.getItem("lp_details_cache");
-        if (cacheRaw) state.detailsCache = JSON.parse(cacheRaw);
+        const cacheRaw = safeGetStorage("lp_details_cache");
+        if (cacheRaw) state.detailsCache = JSON.parse(cacheRaw) || {};
       } catch (e) {}
 
       try {
-        const metaRaw = localStorage.getItem("lp_user_meta");
-        if (metaRaw) state.userMeta = JSON.parse(metaRaw);
+        const metaRaw = safeGetStorage("lp_user_meta");
+        if (metaRaw) state.userMeta = JSON.parse(metaRaw) || {};
       } catch (e) {}
 
       try {
-        const fxRaw = localStorage.getItem("lp_fx_rates");
+        const fxRaw = safeGetStorage("lp_fx_rates");
         if (fxRaw) state.fx = { ...state.fx, ...JSON.parse(fxRaw) };
       } catch (e) {}
     }
 
     function saveLocalReleases() {
-      try {
-        localStorage.setItem("lp_releases", JSON.stringify({
-          releases: state.releases,
-          lastUpdated: state.lastUpdated,
-          collectionValue: state.collectionValue
-        }));
-      } catch (e) {}
+      safeSetStorage("lp_releases", JSON.stringify({
+        releases: state.releases,
+        lastUpdated: state.lastUpdated,
+        collectionValue: state.collectionValue
+      }));
     }
 
     function saveUserMeta() {
-      try {
-        localStorage.setItem("lp_user_meta", JSON.stringify(state.userMeta));
-      } catch (e) {}
+      safeSetStorage("lp_user_meta", JSON.stringify(state.userMeta));
     }
 
     function saveFxRates() {
-      try {
-        localStorage.setItem("lp_fx_rates", JSON.stringify(state.fx));
-      } catch (e) {}
+      safeSetStorage("lp_fx_rates", JSON.stringify(state.fx));
     }
 
-    // Élő devizaárfolyamok letöltése (EUR alapú → HUF)
     async function fetchExchangeRates(force = false) {
       const sixHours = 6 * 60 * 60 * 1000;
       if (!force && state.fx.updatedAt && (Date.now() - new Date(state.fx.updatedAt).getTime()) < sixHours) {
@@ -621,7 +632,6 @@
       }
     }
 
-    // Discogs formázott ár szöveg (pl. "€1,234.50", "$890.00", "£450.20", "HUF 450,000") átváltása HUF-ra
     function convertDiscogsMoneyToHuf(rawStr) {
       if (!rawStr || typeof rawStr !== "string") return null;
       const str = rawStr.trim();
@@ -670,7 +680,7 @@
     async function saveSettingsAndSync() {
       config.username = document.getElementById("cfgUsername").value.trim();
       config.token = document.getElementById("cfgToken").value.trim();
-      localStorage.setItem("lp_cfg", JSON.stringify(config));
+      safeSetStorage("lp_cfg", JSON.stringify(config));
 
       if (config.username) {
         document.getElementById("headerSubtitle").textContent = `@${config.username} • Vinyl & CD Szekrények`;
@@ -684,7 +694,7 @@
 
     function setShelfStyle(style, rerender = true) {
       state.shelfStyle = style;
-      localStorage.setItem("lp_shelf_style", style);
+      safeSetStorage("lp_shelf_style", style);
 
       ["spine", "covers"].forEach(s => {
         const btn = document.getElementById(`styleBtn-${s}`);
@@ -851,10 +861,11 @@
     }
 
     function getBaseFilteredReleases() {
-      const search = document.getElementById("searchInput").value.toLowerCase().trim();
-      const specialOnly = document.getElementById("filterSpecialOnly").checked;
-      const favOnly = document.getElementById("filterFavoritesOnly").checked;
-      const sortMode = document.getElementById("sortSelect").value;
+      const searchEl = document.getElementById("searchInput");
+      const search = searchEl ? searchEl.value.toLowerCase().trim() : "";
+      const specialOnly = !!document.getElementById("filterSpecialOnly")?.checked;
+      const favOnly = !!document.getElementById("filterFavoritesOnly")?.checked;
+      const sortMode = document.getElementById("sortSelect")?.value || "artist_asc";
 
       let list = [...state.releases];
 
@@ -869,8 +880,8 @@
       }
       if (search) {
         list = list.filter(r =>
-          r.title.toLowerCase().includes(search) ||
-          r.artist.toLowerCase().includes(search) ||
+          (r.title || "").toLowerCase().includes(search) ||
+          (r.artist || "").toLowerCase().includes(search) ||
           (r.labels || []).some(l => l.toLowerCase().includes(search)) ||
           (r.catno || "").toLowerCase().includes(search) ||
           (r.styles || []).some(s => s.toLowerCase().includes(search))
@@ -900,7 +911,7 @@
     }
 
     function getSpinePalette(item) {
-      const idx = hashString(item.artist + item.title) % SPINE_PALETTES.length;
+      const idx = hashString((item.artist || "") + (item.title || "")) % SPINE_PALETTES.length;
       return SPINE_PALETTES[idx];
     }
 
@@ -1117,13 +1128,13 @@
       }
 
       if (state.releases.length === 0) {
-        emptyState.classList.remove("hidden");
-        cabinetsView.classList.add("hidden");
+        if (emptyState) emptyState.classList.remove("hidden");
+        if (cabinetsView) cabinetsView.classList.add("hidden");
         return;
       }
 
-      emptyState.classList.add("hidden");
-      if (state.activeTab !== "stats") {
+      if (emptyState) emptyState.classList.add("hidden");
+      if (state.activeTab !== "stats" && cabinetsView) {
         cabinetsView.classList.remove("hidden");
       }
 
@@ -1154,10 +1165,13 @@
         .map(entry => entry[0]);
 
       const allPills = ["Összes", ...sortedGenres];
-      document.getElementById("genreFilterPills").innerHTML = allPills.map(g => {
+      const container = document.getElementById("genreFilterPills");
+      if (!container) return;
+
+      container.innerHTML = allPills.map(g => {
         const active = state.selectedGenre === g;
         return `
-          <button onclick="state.selectedGenre='${g.replace(/'/g, "\\'")}'; renderAll();" class="px-3 min-h-[34px] rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer shrink-0 transition ${
+          <button type="button" onclick="state.selectedGenre='${g.replace(/'/g, "\\'")}'; renderAll();" class="px-3 min-h-[34px] rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer shrink-0 transition ${
             active ? "bg-amber-500 text-stone-950 font-bold" : "bg-[#110c09] border border-amber-900/35 text-stone-300 hover:text-amber-200"
           }">${g}</button>
         `;
@@ -1173,9 +1187,7 @@
       if (!res.ok) return null;
       const data = await res.json();
       state.detailsCache[releaseId] = data;
-      try {
-        localStorage.setItem("lp_details_cache", JSON.stringify(state.detailsCache));
-      } catch (e) {}
+      safeSetStorage("lp_details_cache", JSON.stringify(state.detailsCache));
       return data;
     }
 
@@ -1245,7 +1257,7 @@
             <img src="${cover}" class="w-full h-full object-cover opacity-25 blur-md scale-110">
             <div class="absolute inset-0 bg-gradient-to-b from-transparent to-[#1b130e]"></div>
           </div>
-          <button onclick="closeModal('detailModal')" class="absolute top-3 right-3 text-white w-9 h-9 flex items-center justify-center rounded-full bg-black/70 text-xl cursor-pointer">&times;</button>
+          <button type="button" onclick="closeModal('detailModal')" class="absolute top-3 right-3 text-white w-9 h-9 flex items-center justify-center rounded-full bg-black/70 text-xl cursor-pointer">&times;</button>
         </div>
 
         <div class="p-4 sm:p-5 -mt-16 relative space-y-4">
@@ -1259,7 +1271,7 @@
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <button onclick="toggleFavorite('${item.instanceId}')" class="flex-1 min-h-[40px] rounded-xl text-xs font-bold cursor-pointer border transition ${
+            <button type="button" onclick="toggleFavorite('${item.instanceId}')" class="flex-1 min-h-[40px] rounded-xl text-xs font-bold cursor-pointer border transition ${
               meta.favorite
                 ? "bg-amber-500 text-stone-950 border-amber-400"
                 : "bg-[#110c09] text-amber-300 border-amber-900/40 hover:border-amber-500/40"
@@ -1418,10 +1430,10 @@
         </div>
 
         <div class="flex gap-2 pt-2">
-          <button onclick="spinRandom('${mode}')" class="flex-1 bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold min-h-[42px] rounded-xl text-xs cursor-pointer">
+          <button type="button" onclick="spinRandom('${mode}')" class="flex-1 bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold min-h-[42px] rounded-xl text-xs cursor-pointer">
             🎲 Újrapörgetés
           </button>
-          <button onclick="closeModal('spinModal'); openReleaseDetail('${chosen.instanceId}')" class="flex-1 bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 font-bold min-h-[42px] rounded-xl text-xs cursor-pointer">
+          <button type="button" onclick="closeModal('spinModal'); openReleaseDetail('${chosen.instanceId}')" class="flex-1 bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 font-bold min-h-[42px] rounded-xl text-xs cursor-pointer">
             🎵 Dallista & Részletek
           </button>
         </div>
@@ -1430,6 +1442,8 @@
 
     async function renderStatsView() {
       const container = document.getElementById("statsContent");
+      if (!container) return;
+
       if (state.releases.length === 0) {
         container.innerHTML = `<div class="text-center text-xs text-stone-400 py-10">Szinkronizáld a Discogs gyűjteményedet a statisztikákhoz!</div>`;
         return;
@@ -1441,7 +1455,6 @@
         });
       }
 
-      // Egyedi kiadványok piaci alsó árainak összesítése a cache-ből (EUR → HUF)
       let vinylSumEur = 0;
       let cdSumEur = 0;
       let pricedCount = 0;
@@ -1491,7 +1504,6 @@
       const maxHuf = val ? convertDiscogsMoneyToHuf(val.maximum) : null;
 
       container.innerHTML = `
-        <!-- GYŰJTEMÉNY ÉRTÉKE FORINTBAN KÁRTYA -->
         <div class="bg-gradient-to-br from-[#231710] via-[#1b130e] to-[#140e0a] border border-emerald-500/35 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-amber-900/35 pb-3">
             <div>
@@ -1551,7 +1563,7 @@
           ` : `
             <div class="bg-[#110c09] border border-amber-900/35 rounded-xl p-3.5 text-xs text-stone-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <span>${config.token ? "⏳ Hivatalos Discogs összérték betöltése..." : "Add meg a Discogs Personal Access Tokent a ⚙️ Beállításokban a hivatalos Minimum / Medián / Maximum összértékhez."}</span>
-              ${!config.token ? `<button onclick="openModal('settingsModal')" class="bg-amber-500 text-stone-950 font-bold px-3 py-1.5 rounded-lg text-xs shrink-0 cursor-pointer">Beállítás</button>` : ""}
+              ${!config.token ? `<button type="button" onclick="openModal('settingsModal')" class="bg-amber-500 text-stone-950 font-bold px-3 py-1.5 rounded-lg text-xs shrink-0 cursor-pointer">Beállítás</button>` : ""}
             </div>
           `}
 
@@ -1588,7 +1600,6 @@
           ` : ""}
         </div>
 
-        <!-- RÉSZLETES BONTÁSOK -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-[#1b130e] border border-amber-900/40 rounded-2xl p-4 space-y-3">
             <h3 class="text-sm font-bold text-amber-100">🎤 Legtöbb kiadvány előadónként</h3>
@@ -1664,7 +1675,7 @@
 
     function switchTab(tab, scroll = true) {
       state.activeTab = tab;
-      localStorage.setItem("lp_active_tab", tab);
+      safeSetStorage("lp_active_tab", tab);
 
       ["room", "vinyl", "cd", "stats"].forEach(t => {
         const dBtn = document.getElementById(`tab-${t}`);
@@ -1685,14 +1696,14 @@
       const controlBar = document.getElementById("controlBar");
 
       if (tab === "stats") {
-        cabinetsView.classList.add("hidden");
-        controlBar.classList.add("hidden");
-        statsView.classList.remove("hidden");
+        if (cabinetsView) cabinetsView.classList.add("hidden");
+        if (controlBar) controlBar.classList.add("hidden");
+        if (statsView) statsView.classList.remove("hidden");
         renderStatsView();
       } else {
-        statsView.classList.add("hidden");
-        controlBar.classList.remove("hidden");
-        if (state.releases.length > 0) cabinetsView.classList.remove("hidden");
+        if (statsView) statsView.classList.add("hidden");
+        if (controlBar) controlBar.classList.remove("hidden");
+        if (state.releases.length > 0 && cabinetsView) cabinetsView.classList.remove("hidden");
 
         if (tab === "room") {
           vinylWrap.classList.remove("hidden");
@@ -1714,9 +1725,25 @@
       if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
-    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("hidden");
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    }
     function showBanner(msg) {
       const b = document.getElementById("statusBanner");
-      b.textContent = msg;
-      b.classList.remove("hidden
+      if (b) {
+        b.textContent = msg;
+        b.classList.remove("hidden");
+      }
+    }
+    function hideBanner() {
+      const b = document.getElementById("statusBanner");
+      if (b) b.classList.add("hidden");
+    }
+  </script>
+</body>
+</html>
