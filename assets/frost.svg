@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
+  <defs>
+    <radialGradient id="frostGlow" cx="0%" cy="0%" r="100%">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.55" />
+      <stop offset="45%" stop-color="#bae6fd" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="220" height="220" fill="url(#frostGlow)" />
+  <g stroke="#e0f2fe" stroke-opacity="0.52" stroke-width="1.2" fill="none" stroke-linecap="round">
+    <path d="M0,0 L78,78 M22,22 L42,10 M22,22 L10,42 M48,48 L74,34 M48,48 L34,74 M64,64 L82,56 M64,64 L56,82" />
+    <path d="M0,0 L125,38 M45,14 L62,4 M45,14 L52,32 M85,26 L104,16 M85,26 L94,44" />
+    <path d="M0,0 L38,125 M14,45 L4,62 M14,45 L32,52 M26,85 L16,104 M26,85 L44,94" />
+    <path d="M0,0 L145,14 M0,0 L14,145" />
+    <circle cx="48" cy="48" r="2" fill="#f0f9ff" stroke="none" />
+    <circle cx="85" cy="26" r="1.5" fill="#e0f2fe" stroke="none" />
+    <circle cx="26" cy="85" r="1.5" fill="#e0f2fe" stroke="none" />
+    <circle cx="110" cy="60" r="1.2" fill="#bae6fd" stroke="none" />
+    <circle cx="60" cy="110" r="1.2" fill="#bae6fd" stroke="none" />
+  </g>
+</svg>
