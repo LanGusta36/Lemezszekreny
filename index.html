@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#120d0a" />
+  <meta name="theme-color" content="#120d0a" id="metaThemeColor" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -30,6 +30,7 @@
       max-width: 100%;
       min-height: 100vh;
       -webkit-tap-highlight-color: transparent;
+      transition: background 0.5s ease;
     }
     .font-mono-label {
       font-family: 'Space Mono', monospace;
@@ -47,6 +48,7 @@
       box-shadow:
         0 25px 50px -12px rgba(0, 0, 0, 0.85),
         inset 0 0 30px rgba(0, 0, 0, 0.65);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
     }
     .cabinet-oak {
       background:
@@ -56,6 +58,7 @@
       box-shadow:
         0 25px 50px -12px rgba(0, 0, 0, 0.85),
         inset 0 0 30px rgba(0, 0, 0, 0.75);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
     }
     .shelf-cavity {
       background: linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.38) 35%, rgba(0,0,0,0.58) 100%);
@@ -66,13 +69,117 @@
       background: linear-gradient(180deg, #5c3a24 0%, #3d2415 65%, #24140b 100%);
       border-top: 1px solid rgba(255, 210, 170, 0.18);
       box-shadow: 0 8px 14px rgba(0, 0, 0, 0.75);
+      position: relative;
     }
     .shelf-plank-oak {
       height: 12px;
       background: linear-gradient(180deg, #443c38 0%, #2b2522 65%, #171412 100%);
       border-top: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 8px 14px rgba(0, 0, 0, 0.75);
+      position: relative;
     }
+
+    /* ================= SZEZONÁLIS TÉMÁK ================= */
+    #seasonCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 45;
+    }
+
+    /* TÉL: befagyott, zúzmarás hangulat */
+    body[data-season="winter"] {
+      background: radial-gradient(circle at 50% 0%, #152a45 0%, #0a121f 55%, #060911 100%);
+    }
+    body[data-season="winter"] header {
+      background-color: rgba(10, 18, 31, 0.88) !important;
+      border-bottom-color: rgba(186, 230, 253, 0.25) !important;
+    }
+    body[data-season="winter"] header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.55), rgba(240, 249, 255, 0.92), rgba(125, 211, 252, 0.55), transparent);
+      pointer-events: none;
+    }
+    body[data-season="winter"] #controlBar,
+    body[data-season="winter"] #hoverInspector {
+      background-color: rgba(15, 27, 46, 0.72) !important;
+      border-color: rgba(186, 230, 253, 0.24) !important;
+      backdrop-filter: blur(10px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 28px rgba(2, 132, 199, 0.12);
+    }
+    body[data-season="winter"] .cabinet-walnut {
+      border-color: #4f6478;
+      box-shadow:
+        0 25px 50px -12px rgba(2, 10, 23, 0.92),
+        0 0 28px rgba(56, 189, 248, 0.12),
+        inset 0 0 36px rgba(186, 230, 253, 0.12);
+    }
+    body[data-season="winter"] .cabinet-oak {
+      border-color: #475d73;
+      box-shadow:
+        0 25px 50px -12px rgba(2, 10, 23, 0.92),
+        0 0 26px rgba(125, 211, 252, 0.12),
+        inset 0 0 36px rgba(186, 230, 253, 0.14);
+    }
+    body[data-season="winter"] .shelf-plank-walnut::before,
+    body[data-season="winter"] .shelf-plank-oak::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 3px;
+      background: linear-gradient(
+        90deg,
+        rgba(224, 242, 254, 0.35) 0%,
+        rgba(255, 255, 255, 0.85) 18%,
+        rgba(186, 230, 253, 0.5) 38%,
+        rgba(255, 255, 255, 0.82) 62%,
+        rgba(186, 230, 253, 0.35) 84%,
+        rgba(255, 255, 255, 0.72) 100%
+      );
+      filter: blur(0.4px);
+      pointer-events: none;
+    }
+    body[data-season="winter"] .shelf-cavity {
+      background: linear-gradient(180deg, rgba(6, 15, 28, 0.8) 0%, rgba(12, 28, 48, 0.42) 40%, rgba(6, 15, 28, 0.65) 100%);
+    }
+    body[data-season="winter"] nav.md\:hidden {
+      background-color: rgba(10, 18, 31, 0.92) !important;
+      border-top-color: rgba(186, 230, 253, 0.22) !important;
+    }
+
+    /* TAVASZ */
+    body[data-season="spring"] {
+      background: radial-gradient(circle at 50% 0%, #1d2b22 0%, #0f1612 55%, #090d0a 100%);
+    }
+    body[data-season="spring"] header {
+      background-color: rgba(14, 22, 17, 0.92) !important;
+      border-bottom-color: rgba(249, 168, 212, 0.22) !important;
+    }
+
+    /* NYÁR */
+    body[data-season="summer"] {
+      background: radial-gradient(circle at 50% 0%, #2c1e12 0%, #140e0a 55%, #0a0705 100%);
+    }
+
+    /* ŐSZ */
+    body[data-season="autumn"] {
+      background: radial-gradient(circle at 50% 0%, #2e190f 0%, #140c08 55%, #0a0604 100%);
+    }
+    body[data-season="autumn"] header {
+      background-color: rgba(22, 13, 9, 0.93) !important;
+      border-bottom-color: rgba(234, 88, 12, 0.28) !important;
+    }
+
+    /* ================= MEGLÉVŐ ANIMÁCIÓK ================= */
     .spine-item {
       writing-mode: vertical-rl;
       text-orientation: mixed;
@@ -148,6 +255,9 @@
 </head>
 <body class="pb-28 md:pb-10">
 
+  <!-- Szezonális animáció réteg (havazás / szirmok / falevelek) -->
+  <canvas id="seasonCanvas"></canvas>
+
   <!-- Top Header -->
   <header class="sticky top-0 z-40 bg-[#140e0a]/95 backdrop-blur-md border-b border-amber-900/35 header-safe w-full">
     <div class="max-w-7xl mx-auto px-3.5 sm:px-5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
@@ -184,9 +294,14 @@
           </div>
         </div>
 
-        <button type="button" onclick="openModal('settingsModal')" title="Beállítások" class="sm:hidden bg-amber-950/70 border border-amber-800/50 active:scale-95 text-amber-200 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl transition cursor-pointer shrink-0">
-          ⚙️
-        </button>
+        <div class="flex sm:hidden items-center gap-1.5 shrink-0">
+          <button type="button" id="seasonCycleBtnMob" onclick="cycleSeasonTheme()" title="Évszak témája" class="bg-amber-950/70 border border-amber-800/50 active:scale-95 text-amber-200 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl transition cursor-pointer">
+            ❄️
+          </button>
+          <button type="button" onclick="openModal('settingsModal')" title="Beállítások" class="bg-amber-950/70 border border-amber-800/50 active:scale-95 text-amber-200 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl transition cursor-pointer">
+            ⚙️
+          </button>
+        </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto overflow-x-auto no-scrollbar">
@@ -196,6 +311,10 @@
 
         <button type="button" onclick="openSpinModal()" class="flex-1 sm:flex-initial bg-gradient-to-r from-amber-500/25 to-rose-500/25 border border-rose-500/40 active:scale-95 hover:brightness-110 text-rose-200 font-semibold text-xs min-h-[38px] px-3.5 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0">
           🎲 <span>Mi pörögjön?</span>
+        </button>
+
+        <button type="button" id="seasonCycleBtnDesk" onclick="cycleSeasonTheme()" title="Szezonális téma váltása (Tél / Tavasz / Nyár / Ősz / Ki)" class="hidden sm:flex bg-amber-950/60 border border-amber-800/40 active:scale-95 hover:bg-amber-900/60 text-amber-200 min-h-[38px] min-w-[38px] items-center justify-center rounded-xl transition cursor-pointer shrink-0">
+          ❄️
         </button>
 
         <button type="button" onclick="openModal('settingsModal')" title="Beállítások" class="hidden sm:flex bg-amber-950/60 border border-amber-800/40 active:scale-95 hover:bg-amber-900/60 text-amber-200 min-h-[38px] min-w-[38px] items-center justify-center rounded-xl transition cursor-pointer shrink-0">
@@ -244,7 +363,7 @@
   <div id="statusBanner" class="hidden bg-amber-950/95 border-b border-amber-700/50 text-amber-200 text-xs py-2 px-4 text-center break-words"></div>
 
   <!-- Main Room Content -->
-  <main class="max-w-7xl w-full mx-auto px-3.5 sm:px-5 py-4 sm:py-6 space-y-5">
+  <main class="max-w-7xl w-full mx-auto px-3.5 sm:px-5 py-4 sm:py-6 space-y-5 relative z-10">
 
     <!-- Filter & Display Control Bar -->
     <section id="controlBar" class="bg-[#1b130e]/90 border border-amber-900/35 rounded-2xl p-3 space-y-2.5 shadow-xl">
@@ -423,6 +542,18 @@
             <a href="https://www.discogs.com/settings/developers" target="_blank" rel="noopener noreferrer" class="text-amber-400 underline font-medium">discogs.com/settings/developers ↗</a> → <i>Generate new token</i>.
           </p>
         </div>
+
+        <div>
+          <label class="block text-amber-200 font-semibold mb-1">🌦️ Szezonális megjelenés & animáció</label>
+          <select id="cfgSeasonTheme" onchange="setSeasonOverride(this.value)" class="w-full bg-[#110c09] border border-amber-900/40 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
+            <option value="auto">🔄 Automatikus (aktuális évszak szerint)</option>
+            <option value="winter">❄️ Tél (befagyott polcok + havazás)</option>
+            <option value="spring">🌸 Tavasz (hulló szirmok)</option>
+            <option value="summer">☀️ Nyár (meleg fények)</option>
+            <option value="autumn">🍂 Ősz (hulló falevelek)</option>
+            <option value="off">🚫 Kikapcsolva (klasszikus nézet)</option>
+          </select>
+        </div>
       </div>
 
       <div class="bg-[#110c09] p-3 rounded-2xl border border-amber-900/35 space-y-2 text-xs">
@@ -465,6 +596,151 @@
       try { localStorage.setItem(key, val); } catch (e) {}
     }
 
+    /* ================= SZEZONÁLIS RENDSZER ================= */
+    const SEASON_META = {
+      winter: { icon: "❄️", themeColor: "#0a121f", label: "Tél" },
+      spring: { icon: "🌸", themeColor: "#0f1612", label: "Tavasz" },
+      summer: { icon: "☀️", themeColor: "#140e0a", label: "Nyár" },
+      autumn: { icon: "🍂", themeColor: "#140c08", label: "Ősz" },
+      off:    { icon: "🚫", themeColor: "#120d0a", label: "Klasszikus" }
+    };
+    const SEASON_ORDER = ["winter", "spring", "summer", "autumn", "off"];
+    let seasonAnimFrame = null;
+
+    function getAutoSeason() {
+      const m = new Date().getMonth(); // 0 = jan, 11 = dec
+      if (m === 11 || m === 0 || m === 1) return "winter";
+      if (m >= 2 && m <= 4) return "spring";
+      if (m >= 5 && m <= 7) return "summer";
+      return "autumn";
+    }
+
+    function getActiveSeason() {
+      const override = safeGetStorage("lp_season_override") || "auto";
+      return override === "auto" ? getAutoSeason() : override;
+    }
+
+    function setSeasonOverride(val) {
+      safeSetStorage("lp_season_override", val);
+      applySeasonTheme();
+    }
+
+    function cycleSeasonTheme() {
+      const cur = getActiveSeason();
+      const idx = SEASON_ORDER.indexOf(cur);
+      const next = SEASON_ORDER[(idx + 1) % SEASON_ORDER.length];
+      setSeasonOverride(next);
+      const sel = document.getElementById("cfgSeasonTheme");
+      if (sel) sel.value = next;
+    }
+
+    function applySeasonTheme() {
+      const season = getActiveSeason();
+      const override = safeGetStorage("lp_season_override") || "auto";
+      document.body.dataset.season = season;
+
+      const meta = SEASON_META[season] || SEASON_META.off;
+      const metaTheme = document.getElementById("metaThemeColor");
+      if (metaTheme) metaTheme.setAttribute("content", meta.themeColor);
+
+      const deskBtn = document.getElementById("seasonCycleBtnDesk");
+      const mobBtn = document.getElementById("seasonCycleBtnMob");
+      if (deskBtn) deskBtn.textContent = meta.icon;
+      if (mobBtn) mobBtn.textContent = meta.icon;
+
+      const sel = document.getElementById("cfgSeasonTheme");
+      if (sel) sel.value = override;
+
+      startSeasonCanvas(season);
+    }
+
+    function startSeasonCanvas(season) {
+      if (seasonAnimFrame) {
+        cancelAnimationFrame(seasonAnimFrame);
+        seasonAnimFrame = null;
+      }
+      const canvas = document.getElementById("seasonCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      if (!window.__seasonResizeBound) {
+        window.__seasonResizeBound = true;
+        window.addEventListener("resize", () => {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        });
+      }
+
+      if (season === "off") {
+        ctx.clearRect(0, 0, w, h);
+        return;
+      }
+
+      const count = season === "winter" ? 58 : season === "summer" ? 20 : 24;
+      const particles = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: season === "winter"
+          ? Math.random() * 2.5 + 0.9
+          : season === "summer"
+            ? Math.random() * 2.2 + 0.8
+            : Math.random() * 4 + 3,
+        vy: season === "winter"
+          ? Math.random() * 0.85 + 0.3
+          : season === "summer"
+            ? (Math.random() - 0.5) * 0.22
+            : Math.random() * 0.65 + 0.28,
+        vx: (Math.random() - 0.5) * 0.4,
+        drift: Math.random() * Math.PI * 2,
+        alpha: season === "winter" ? Math.random() * 0.55 + 0.25 : Math.random() * 0.45 + 0.22,
+        hue: season === "autumn" ? (Math.random() > 0.5 ? "#ea580c" : "#f59e0b") : "#f9a8d4"
+      }));
+
+      function draw() {
+        w = canvas.width;
+        h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        for (const p of particles) {
+          p.drift += season === "winter" ? 0.012 : 0.016;
+          p.y += p.vy;
+          p.x += p.vx + Math.sin(p.drift) * (season === "winter" ? 0.28 : 0.42);
+
+          if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
+          if (p.y < -14) { p.y = h + 10; p.x = Math.random() * w; }
+          if (p.x > w + 12) p.x = -12;
+          if (p.x < -12) p.x = w + 12;
+
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          if (season === "winter") {
+            ctx.fillStyle = "#e0f2fe";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (season === "summer") {
+            ctx.fillStyle = "#fde68a";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = p.hue;
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y, p.r, p.r * 0.52, p.drift, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        seasonAnimFrame = requestAnimationFrame(draw);
+      }
+
+      draw();
+    }
+
+    /* ================= ALAP ÁLLAPOT ================= */
     let state = {
       releases: [],
       detailsCache: {},
@@ -497,6 +773,7 @@
 
     function initApp() {
       try {
+        applySeasonTheme();
         loadConfig();
         loadLocalState();
         setShelfStyle(state.shelfStyle, false);
