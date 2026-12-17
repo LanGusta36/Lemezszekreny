@@ -1,0 +1,126 @@
+/* ================= SARKI ZÚZMARA (csak télen) ================= */
+.corner-frost {
+  position: fixed;
+  width: min(34vw, 220px);
+  height: min(34vw, 220px);
+  background: url("../assets/frost.svg") no-repeat top left / contain;
+  pointer-events: none;
+  z-index: 44;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+body[data-season="winter"] .corner-frost { opacity: 0.85; }
+.corner-frost.tl { top: 0; left: 0; }
+.corner-frost.tr { top: 0; right: 0; transform: scaleX(-1); }
+.corner-frost.bl { bottom: 0; left: 0; transform: scaleY(-1); }
+.corner-frost.br { bottom: 0; right: 0; transform: scale(-1, -1); }
+
+/* ================= JÉGCSAPOK (fejléc + polcdeszkák) ================= */
+@keyframes icicleShimmer {
+  0%, 100% { filter: drop-shadow(0 2px 3px rgba(125, 211, 252, 0.25)) brightness(1); }
+  50%      { filter: drop-shadow(0 3px 8px rgba(224, 242, 254, 0.6)) brightness(1.18); }
+}
+
+body[data-season="winter"] .shelf-plank-walnut::after,
+body[data-season="winter"] .shelf-plank-oak::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 16px;
+  background: url("../assets/icicles.svg") repeat-x top left / 220px 16px;
+  pointer-events: none;
+  z-index: 15;
+  animation: icicleShimmer 4.5s ease-in-out infinite;
+}
+
+body[data-season="winter"] header .icicle-header-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 14px;
+  background: url("../assets/icicles.svg") repeat-x top left / 240px 14px;
+  pointer-events: none;
+  opacity: 0.72;
+  animation: icicleShimmer 5.2s ease-in-out infinite;
+}
+body:not([data-season="winter"]) header .icicle-header-bar {
+  display: none;
+}
+
+/* ================= JÉGKRISTÁLY FÉNYKÖVETÉS ================= */
+#crystalCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 46;
+}
+
+/* ================= GERINC-SZÉTNYÍLÁS (ACCORDION HOVER) ================= */
+.spine-item {
+  transition:
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease,
+    filter 0.24s ease,
+    margin 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.spine-item.acc-active {
+  transform: translateY(-18px) scale(1.05);
+  margin: 0 7px;
+  z-index: 30;
+  box-shadow: 0 16px 26px rgba(0, 0, 0, 0.9);
+  filter: brightness(1.18);
+}
+.spine-item.acc-left-1  { transform: translateX(-6px) rotate(-3.2deg); z-index: 18; }
+.spine-item.acc-left-2  { transform: translateX(-3px) rotate(-1.4deg); z-index: 14; }
+.spine-item.acc-right-1 { transform: translateX(6px) rotate(3.2deg); z-index: 18; }
+.spine-item.acc-right-2 { transform: translateX(3px) rotate(1.4deg); z-index: 14; }
+
+/* ================= 3D BORÍTÓ-DŐLÉS + FÓLIACSILLOGÁS ================= */
+.shelf-cover {
+  transform-style: preserve-3d;
+  will-change: transform;
+  position: relative;
+}
+.shelf-cover .foil-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(186, 230, 253, 0.14) 28%,
+    rgba(0, 0, 0, 0) 65%
+  );
+  mix-blend-mode: screen;
+  z-index: 12;
+}
+.shelf-cover.is-tilting .foil-glare {
+  opacity: 1;
+}
+
+/* ================= MOZGÓ HANGKAR (MI PÖRÖGJÖN?) ================= */
+.tonearm-wrap {
+  position: absolute;
+  top: -8px;
+  right: 12px;
+  width: 78px;
+  height: 126px;
+  pointer-events: none;
+  z-index: 15;
+}
+.tonearm-pivot {
+  transform-origin: 58px 20px;
+  transform: rotate(-28deg);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tonearm-wrap.is-playing .tonearm-pivot {
+  transform: rotate(12deg);
+}
