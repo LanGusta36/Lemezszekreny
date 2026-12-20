@@ -106,7 +106,6 @@
       z-index: 45;
     }
 
-    /* TÉL: befagyott, zúzmarás hangulat */
     body[data-season="winter"] {
       background: radial-gradient(circle at 50% 0%, #152a45 0%, #0a121f 55%, #060911 100%);
     }
@@ -181,7 +180,6 @@
       border-top-color: rgba(186, 230, 253, 0.22) !important;
     }
 
-    /* TAVASZ */
     body[data-season="spring"] {
       background: radial-gradient(circle at 50% 0%, #1d2b22 0%, #0f1612 55%, #090d0a 100%);
     }
@@ -189,13 +187,9 @@
       background-color: rgba(14, 22, 17, 0.92) !important;
       border-bottom-color: rgba(249, 168, 212, 0.22) !important;
     }
-
-    /* NYÁR */
     body[data-season="summer"] {
       background: radial-gradient(circle at 50% 0%, #2c1e12 0%, #140e0a 55%, #0a0705 100%);
     }
-
-    /* ŐSZ */
     body[data-season="autumn"] {
       background: radial-gradient(circle at 50% 0%, #2e190f 0%, #140c08 55%, #0a0604 100%);
     }
@@ -325,7 +319,7 @@
       50% { opacity: 0.45; transform: translateX(-50%) scale(0.8); }
     }
 
-    /* ================= MOST SZÓL LEMEZJÁTSZÓ ================= */
+    /* ================= MOST SZÓL LEJÁTSZÓK (VINYL / CD / KAZETTA) ================= */
     #nowPlayingStand {
       background: linear-gradient(135deg, rgba(42, 27, 18, 0.94) 0%, rgba(20, 13, 9, 0.97) 100%);
       border: 1px solid rgba(251, 191, 36, 0.35);
@@ -339,7 +333,7 @@
 
     .tt-deck {
       position: relative;
-      width: 118px;
+      width: 122px;
       height: 92px;
       border-radius: 10px;
       background: linear-gradient(145deg, #2d2018 0%, #19120e 100%);
@@ -349,13 +343,14 @@
         inset 0 -4px 10px rgba(0, 0, 0, 0.7),
         0 8px 18px rgba(0, 0, 0, 0.75);
       flex-shrink: 0;
-      overflow: visible;
+      overflow: hidden;
     }
     body[data-season="winter"] .tt-deck {
       background: linear-gradient(145deg, #1d314a 0%, #0f1b2c 100%);
       border-color: rgba(186, 230, 253, 0.35);
     }
 
+    /* VINYL mód */
     .tt-platter {
       position: absolute;
       left: 10px;
@@ -370,7 +365,6 @@
       align-items: center;
       justify-content: center;
     }
-
     .tt-disc {
       width: 70px;
       height: 70px;
@@ -380,15 +374,10 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
-      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
-    }
-    .tt-disc.tt-disc-vinyl {
       background:
         radial-gradient(circle, transparent 31%, rgba(255,255,255,0.08) 32%, transparent 34%, rgba(255,255,255,0.06) 48%, transparent 50%, rgba(255,255,255,0.07) 64%, transparent 66%),
         radial-gradient(circle, #18181b 0%, #09090b 100%);
-    }
-    .tt-disc.tt-disc-cd {
-      background: radial-gradient(circle, #111 18%, #94a3b8 20%, #e2e8f0 48%, #64748b 75%, #cbd5e1 100%);
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
     }
     .tt-disc-enter {
       transform: translateX(-64px) scale(0.88) rotate(-35deg);
@@ -422,8 +411,6 @@
       border: 1px solid #111;
       z-index: 3;
     }
-
-    /* Hangkar */
     .tt-tonearm-wrap {
       position: absolute;
       top: 8px;
@@ -471,6 +458,205 @@
       transform: rotate(24deg);
     }
 
+    /* CD mód */
+    .tt-deck.is-cd {
+      background: linear-gradient(145deg, #27272a 0%, #141418 100%);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .tt-deck.is-cd .tt-platter,
+    .tt-deck.is-cd .tt-tonearm-wrap,
+    .tt-deck.is-cd .tt-cassette-deck {
+      display: none;
+    }
+    .tt-cd-player {
+      display: none;
+      position: absolute;
+      inset: 0;
+      padding: 8px 10px;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tt-deck.is-cd .tt-cd-player {
+      display: flex;
+    }
+    .tt-cd-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .tt-cd-window {
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      background: #09090b;
+      border: 2px solid #3f3f46;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .tt-cd-disc {
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      background:
+        conic-gradient(from 0deg, #cbd5e1, #e2e8f0, #38bdf8, #94a3b8, #f1f5f9, #64748b, #cbd5e1);
+      border: 1px solid rgba(255,255,255,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+    }
+    .tt-cd-disc.is-entering {
+      transform: translateX(-56px) rotate(-90deg);
+      opacity: 0.2;
+    }
+    .tt-cd-disc.is-spinning {
+      animation: spinRecord 2.2s linear infinite;
+    }
+    .tt-cd-hole {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #18181b;
+      border: 2px solid rgba(255,255,255,0.65);
+    }
+    .tt-cd-screen {
+      flex: 1;
+      height: 36px;
+      background: #06121a;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 5px;
+      padding: 3px 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      font-family: 'Space Mono', monospace;
+      color: #38bdf8;
+      text-shadow: 0 0 6px rgba(56, 189, 248, 0.7);
+      min-width: 0;
+    }
+    .tt-cd-screen .cd-time {
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .tt-cd-screen .cd-tag {
+      font-size: 7px;
+      opacity: 0.8;
+    }
+    .tt-cd-tray {
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #3f3f46 0%, #18181b 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .tt-cd-tray span {
+      width: 6px;
+      height: 3px;
+      border-radius: 1px;
+      background: #71717a;
+    }
+
+    /* KAZETTA mód */
+    .tt-deck.is-cassette {
+      border-color: rgba(168, 85, 247, 0.48);
+      background: linear-gradient(145deg, #211a28 0%, #110d16 100%);
+    }
+    .tt-deck.is-cassette .tt-platter,
+    .tt-deck.is-cassette .tt-tonearm-wrap,
+    .tt-deck.is-cassette .tt-cd-player {
+      display: none;
+    }
+    .tt-cassette-deck {
+      display: none;
+      width: 98px;
+      height: 64px;
+      border-radius: 7px;
+      background: linear-gradient(160deg, #27272a 0%, #141417 100%);
+      border: 1.5px solid rgba(168, 85, 247, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 12px rgba(0, 0, 0, 0.85);
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      padding: 6px 8px;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+    }
+    .tt-deck.is-cassette .tt-cassette-deck {
+      display: flex;
+    }
+    .tt-cassette-deck.is-entering {
+      transform: translate(-130%, -50%) rotate(-12deg);
+      opacity: 0.2;
+    }
+    .tt-cassette-label {
+      height: 22px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #f5f5f4 0%, #e7e5e4 100%);
+      border: 1px solid rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 4px;
+      overflow: hidden;
+    }
+    .tt-cassette-label img {
+      width: 16px;
+      height: 16px;
+      border-radius: 2px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .tt-cassette-label span {
+      font-size: 7px;
+      font-weight: 800;
+      color: #1c1917;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: 'Space Mono', monospace;
+    }
+    .tt-cassette-window {
+      height: 18px;
+      margin: 0 6px;
+      border-radius: 4px;
+      background: #09090b;
+      border: 1px solid #3f3f46;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 6px;
+    }
+    .tt-reel {
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      border: 2px solid #e4e4e7;
+      border-top-color: #a855f7;
+      box-sizing: border-box;
+    }
+    .tt-cassette-deck.is-spinning .tt-reel {
+      animation: spinRecord 2.4s linear infinite;
+    }
+    .tt-cassette-bottom {
+      height: 6px;
+      margin: 0 12px;
+      border-radius: 2px 2px 0 0;
+      background: #09090b;
+      border-top: 1px solid #3f3f46;
+    }
+
     .tt-led {
       position: absolute;
       bottom: 8px;
@@ -486,9 +672,35 @@
       box-shadow: 0 0 8px #34d399, 0 0 12px rgba(52, 211, 153, 0.8);
     }
 
+    /* Kihúzós 3D animációnál (pullOutDisc) kazetta forma */
+    #pullOutDisc.is-cassette {
+      border-radius: 10px !important;
+      top: 18% !important;
+      height: 62% !important;
+      width: 92% !important;
+      border: 2px solid #a855f7 !important;
+      background: linear-gradient(160deg, #27272a 0%, #111114 100%) !important;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 14px;
+    }
+    #pullOutDisc.is-cassette .pullout-disc-center {
+      display: none;
+    }
+    #pullOutDisc.is-cassette .pullout-cassette-ui {
+      display: flex;
+    }
+    .pullout-cassette-ui {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
     @media (max-width: 640px) {
       .tt-deck {
-        width: 106px;
+        width: 112px;
         height: 84px;
       }
       .tt-platter {
@@ -502,6 +714,14 @@
       }
       .tt-arm {
         height: 48px;
+      }
+      .tt-cd-window {
+        width: 48px;
+        height: 48px;
+      }
+      .tt-cd-disc {
+        width: 42px;
+        height: 42px;
       }
     }
   </style>
@@ -684,16 +904,17 @@
       <div id="totalCollectionBadge" class="text-[11px] font-mono-label text-amber-300/80 shrink-0"></div>
     </div>
 
-    <!-- NOW PLAYING TURNTABLE STAND -->
+    <!-- NOW PLAYING MULTI-DECK STAND (Vinyl / CD / Cassette) -->
     <div id="nowPlayingStand" class="hidden rounded-2xl p-3 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3.5">
       <div class="flex items-center gap-3 sm:gap-4 min-w-0">
         <!-- Borító a tokban -->
         <img id="nowPlayingCover" src="" alt="" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border-2 border-amber-400/50 shadow-2xl shrink-0 bg-stone-950">
 
-        <!-- Animált lemezjátszó -->
-        <div class="tt-deck" aria-hidden="true">
+        <!-- Animált lejátszó deck -->
+        <div id="nowPlayingDeck" class="tt-deck" aria-hidden="true">
+          <!-- Vinyl mód -->
           <div class="tt-platter">
-            <div id="nowPlayingDisc" class="tt-disc tt-disc-vinyl">
+            <div id="nowPlayingDisc" class="tt-disc">
               <div class="tt-disc-inner">
                 <img id="nowPlayingLabelImg" src="" alt="" class="tt-label">
                 <span class="tt-spindle"></span>
@@ -707,13 +928,44 @@
             </div>
           </div>
 
+          <!-- CD mód -->
+          <div class="tt-cd-player">
+            <div class="tt-cd-top">
+              <div class="tt-cd-window">
+                <div id="nowPlayingCdDisc" class="tt-cd-disc">
+                  <div class="tt-cd-hole"></div>
+                </div>
+              </div>
+              <div class="tt-cd-screen">
+                <span class="cd-tag">CD PLAY</span>
+                <span class="cd-time">00:01</span>
+              </div>
+            </div>
+            <div class="tt-cd-tray">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <!-- Kazetta mód -->
+          <div id="nowPlayingCassette" class="tt-cassette-deck">
+            <div class="tt-cassette-label">
+              <img id="nowPlayingCassetteImg" src="" alt="">
+              <span id="nowPlayingCassetteText"></span>
+            </div>
+            <div class="tt-cassette-window">
+              <span class="tt-reel"></span>
+              <span class="tt-reel"></span>
+            </div>
+            <div class="tt-cassette-bottom"></div>
+          </div>
+
           <span id="nowPlayingLed" class="tt-led"></span>
         </div>
 
         <div class="min-w-0">
           <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Most szól a lemezjátszón
+            <span id="nowPlayingStatusLabel">Most szól a lemezjátszón</span>
           </div>
           <div id="nowPlayingTitle" class="text-sm sm:text-base font-extrabold text-white truncate mt-0.5"></div>
           <div id="nowPlayingMeta" class="text-[11px] text-stone-400 truncate"></div>
@@ -807,8 +1059,19 @@
   <div id="pullOutStage" class="fixed inset-0 z-50 hidden pointer-events-none bg-black/0 transition-colors duration-300">
     <div id="pullOutSleeve" class="fixed rounded-2xl shadow-2xl overflow-visible">
       <div id="pullOutDisc" class="absolute top-[6%] right-0 w-[88%] h-[88%] rounded-full shadow-xl border border-stone-700 flex items-center justify-center pointer-events-none" style="transform: translateX(0%);">
-        <div class="w-[34%] h-[34%] rounded-full bg-amber-500/80 border-2 border-stone-900 flex items-center justify-center">
+        <div class="pullout-disc-center w-[34%] h-[34%] rounded-full bg-amber-500/80 border-2 border-stone-900 flex items-center justify-center">
           <div class="w-2.5 h-2.5 rounded-full bg-stone-950"></div>
+        </div>
+        <div class="pullout-cassette-ui">
+          <div class="h-10 rounded bg-stone-100 border border-stone-400 px-2 flex items-center gap-2 overflow-hidden">
+            <img id="pullOutCassetteLabelImg" src="" alt="" class="w-7 h-7 rounded-sm object-cover shrink-0">
+            <span id="pullOutCassetteTitle" class="text-[10px] font-bold text-stone-900 truncate font-mono-label"></span>
+          </div>
+          <div class="h-10 mx-2 rounded bg-zinc-950 border border-zinc-700 flex items-center justify-around">
+            <span class="w-5 h-5 rounded-full border-[3px] border-zinc-200 border-t-purple-500"></span>
+            <span class="w-5 h-5 rounded-full border-[3px] border-zinc-200 border-t-purple-500"></span>
+          </div>
+          <div class="h-3 mx-6 rounded-t bg-zinc-950 border-t border-zinc-700"></div>
         </div>
       </div>
       <div class="relative w-full h-full rounded-2xl overflow-hidden border-2 border-amber-400/50 bg-stone-950 shadow-[0_25px_60px_rgba(0,0,0,0.95)]">
@@ -943,7 +1206,7 @@
     let seasonAnimFrame = null;
 
     function getAutoSeason() {
-      const m = new Date().getMonth(); // 0 = jan, 11 = dec
+      const m = new Date().getMonth();
       if (m === 11 || m === 0 || m === 1) return "winter";
       if (m >= 2 && m <= 4) return "spring";
       if (m >= 5 && m <= 7) return "summer";
@@ -1635,9 +1898,23 @@
       img.src = cover;
       img.onerror = () => { img.src = getCoverFallbackSvg(); };
 
-      disc.style.background = item.mediaType === "cd"
-        ? "radial-gradient(circle, #111 18%, #94a3b8 20%, #e2e8f0 48%, #64748b 75%, #cbd5e1 100%)"
-        : "radial-gradient(circle, transparent 31%, rgba(255,255,255,0.08) 32%, transparent 34%, rgba(255,255,255,0.06) 52%, transparent 54%), radial-gradient(circle, #18181b 0%, #09090b 100%)";
+      const isCassette = item.mediaType === "cassette";
+      disc.classList.toggle("is-cassette", isCassette);
+
+      if (isCassette) {
+        const cassImg = document.getElementById("pullOutCassetteLabelImg");
+        const cassTitle = document.getElementById("pullOutCassetteTitle");
+        if (cassImg) {
+          cassImg.src = cover;
+          cassImg.onerror = () => { cassImg.src = getCoverFallbackSvg(); };
+        }
+        if (cassTitle) cassTitle.textContent = item.title;
+        disc.style.background = "";
+      } else {
+        disc.style.background = item.mediaType === "cd"
+          ? "radial-gradient(circle, #111 18%, #94a3b8 20%, #e2e8f0 48%, #64748b 75%, #cbd5e1 100%)"
+          : "radial-gradient(circle, transparent 31%, rgba(255,255,255,0.08) 32%, transparent 34%, rgba(255,255,255,0.06) 52%, transparent 54%), radial-gradient(circle, #18181b 0%, #09090b 100%)";
+      }
 
       sleeve.style.transition = "none";
       disc.style.transition = "none";
@@ -1667,7 +1944,9 @@
       sleeve.style.height = `${targetSize}px`;
       sleeve.style.opacity = "1";
       sleeve.style.transform = "translateY(0px) rotateY(0deg) scale(1)";
-      disc.style.transform = "translateX(28%) rotate(45deg)";
+      disc.style.transform = isCassette
+        ? "translateX(44%) rotate(6deg)"
+        : "translateX(28%) rotate(45deg)";
 
       setTimeout(() => {
         openReleaseDetail(instanceId);
@@ -1982,7 +2261,7 @@
                 ? "bg-emerald-500/25 text-emerald-300 border-emerald-500/45"
                 : "bg-[#110c09] text-emerald-300 border-emerald-900/40 hover:border-emerald-500/40"
             }">
-              ${isNowPlaying ? "⏸️ Állványon" : "▶️ Most szól"}
+              ${isNowPlaying ? "⏸️ Lejátszóban" : "▶️ Most szól"}
             </button>
             <button
               type="button"
@@ -2583,7 +2862,7 @@
       return (Date.now() - addedMs) <= thirtyDaysMs;
     }
 
-    /* ================= MOST SZÓL LEMEZJÁTSZÓ ================= */
+    /* ================= MOST SZÓL (VINYL / CD / KAZETTA) ================= */
     let nowPlayingAnimTimer = null;
 
     function setNowPlaying(instanceId) {
@@ -2599,6 +2878,8 @@
       const stand = document.getElementById("nowPlayingStand");
       const arm = document.getElementById("nowPlayingTonearm");
       const disc = document.getElementById("nowPlayingDisc");
+      const cdDisc = document.getElementById("nowPlayingCdDisc");
+      const cassEl = document.getElementById("nowPlayingCassette");
       const led = document.getElementById("nowPlayingLed");
 
       if (nowPlayingAnimTimer) {
@@ -2608,6 +2889,8 @@
 
       if (arm) arm.classList.remove("is-playing");
       if (disc) disc.classList.remove("tt-disc-spinning");
+      if (cdDisc) cdDisc.classList.remove("is-spinning");
+      if (cassEl) cassEl.classList.remove("is-spinning");
       if (led) led.classList.remove("is-on");
       playShelfSfx("tap");
 
@@ -2628,26 +2911,50 @@
         return;
       }
 
+      const deckEl = document.getElementById("nowPlayingDeck");
       const coverEl = document.getElementById("nowPlayingCover");
       const labelEl = document.getElementById("nowPlayingLabelImg");
       const discEl = document.getElementById("nowPlayingDisc");
+      const cdDiscEl = document.getElementById("nowPlayingCdDisc");
       const armEl = document.getElementById("nowPlayingTonearm");
+      const cassEl = document.getElementById("nowPlayingCassette");
+      const cassImgEl = document.getElementById("nowPlayingCassetteImg");
+      const cassTextEl = document.getElementById("nowPlayingCassetteText");
       const ledEl = document.getElementById("nowPlayingLed");
+      const statusLabel = document.getElementById("nowPlayingStatusLabel");
       const titleEl = document.getElementById("nowPlayingTitle");
       const metaEl = document.getElementById("nowPlayingMeta");
       const detailBtn = document.getElementById("nowPlayingDetailBtn");
       const scrobbleBtn = document.getElementById("nowPlayingScrobbleBtn");
 
       const cover = item.coverImage || getCoverFallbackSvg();
+      const isCd = item.mediaType === "cd";
+      const isCassette = item.mediaType === "cassette";
+
       coverEl.src = cover;
       coverEl.onerror = () => { coverEl.src = getCoverFallbackSvg(); };
       if (labelEl) {
         labelEl.src = cover;
         labelEl.onerror = () => { labelEl.src = getCoverFallbackSvg(); };
       }
+      if (cassImgEl) {
+        cassImgEl.src = cover;
+        cassImgEl.onerror = () => { cassImgEl.src = getCoverFallbackSvg(); };
+      }
+      if (cassTextEl) cassTextEl.textContent = item.title;
 
-      discEl.classList.toggle("tt-disc-cd", item.mediaType === "cd");
-      discEl.classList.toggle("tt-disc-vinyl", item.mediaType !== "cd");
+      if (deckEl) {
+        deckEl.classList.toggle("is-cd", isCd);
+        deckEl.classList.toggle("is-cassette", isCassette);
+      }
+
+      if (statusLabel) {
+        statusLabel.textContent = isCassette
+          ? "Most szól a magnóban"
+          : isCd
+            ? "Most szól a CD-lejátszóban"
+            : "Most szól a lemezjátszón";
+      }
 
       titleEl.textContent = `${item.artist} – ${item.title}`;
       metaEl.textContent = `${item.year ? item.year + " • " : ""}${item.formatLabel}`;
@@ -2664,26 +2971,51 @@
       if (animateDrop) {
         armEl.classList.remove("is-playing");
         discEl.classList.remove("tt-disc-spinning");
+        if (cdDiscEl) cdDiscEl.classList.remove("is-spinning");
+        if (cassEl) cassEl.classList.remove("is-spinning");
         ledEl.classList.remove("is-on");
-        discEl.classList.add("tt-disc-enter");
 
-        // Reflow kényszerítése, hogy a böngésző lejátssza a becsúszást
-        void discEl.offsetWidth;
+        if (isCassette && cassEl) {
+          cassEl.classList.add("is-entering");
+          void cassEl.offsetWidth;
+        } else if (isCd && cdDiscEl) {
+          cdDiscEl.classList.add("is-entering");
+          void cdDiscEl.offsetWidth;
+        } else {
+          discEl.classList.add("tt-disc-enter");
+          void discEl.offsetWidth;
+        }
 
         requestAnimationFrame(() => {
           discEl.classList.remove("tt-disc-enter");
+          if (cdDiscEl) cdDiscEl.classList.remove("is-entering");
+          if (cassEl) cassEl.classList.remove("is-entering");
           ledEl.classList.add("is-on");
         });
 
         nowPlayingAnimTimer = setTimeout(() => {
-          armEl.classList.add("is-playing");
-          discEl.classList.add("tt-disc-spinning");
+          if (isCassette) {
+            if (cassEl) cassEl.classList.add("is-spinning");
+          } else if (isCd) {
+            if (cdDiscEl) cdDiscEl.classList.add("is-spinning");
+          } else {
+            armEl.classList.add("is-playing");
+            discEl.classList.add("tt-disc-spinning");
+          }
         }, 550);
       } else {
         discEl.classList.remove("tt-disc-enter");
+        if (cdDiscEl) cdDiscEl.classList.remove("is-entering");
+        if (cassEl) cassEl.classList.remove("is-entering");
         ledEl.classList.add("is-on");
-        armEl.classList.add("is-playing");
-        discEl.classList.add("tt-disc-spinning");
+        if (isCassette) {
+          if (cassEl) cassEl.classList.add("is-spinning");
+        } else if (isCd) {
+          if (cdDiscEl) cdDiscEl.classList.add("is-spinning");
+        } else {
+          armEl.classList.add("is-playing");
+          discEl.classList.add("tt-disc-spinning");
+        }
       }
     }
 
