@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Lemezszekrény" />
-  <title>Lemezszekrény – Interaktív Vinyl & CD Polc</title>
+  <title>Lemezszekrény – Interaktív Vinyl, CD & Kazetta Polc</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2323160e'/%3E%3Ccircle cx='242' cy='256' r='156' fill='%23111' stroke='%23f59e0b' stroke-width='20'/%3E%3Ccircle cx='242' cy='256' r='102' fill='none' stroke='%2333261e' stroke-width='6'/%3E%3Ccircle cx='242' cy='256' r='52' fill='%23f97316'/%3E%3Ccircle cx='242' cy='256' r='15' fill='%23111'/%3E%3Cpath d='M398 126v145l-48 48' fill='none' stroke='%23e7d7c9' stroke-width='20' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='398' cy='126' r='22' fill='%23fbbf24'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2323160e'/%3E%3Ccircle cx='242' cy='256' r='156' fill='%23111' stroke='%23f59e0b' stroke-width='20'/%3E%3Ccircle cx='242' cy='256' r='52' fill='%23f97316'/%3E%3Ccircle cx='242' cy='256' r='15' fill='%23111'/%3E%3C/svg%3E" />
@@ -60,6 +60,16 @@
         inset 0 0 30px rgba(0, 0, 0, 0.75);
       transition: border-color 0.4s ease, box-shadow 0.4s ease;
     }
+    .cabinet-cassette {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 2px, transparent 2px, transparent 7px),
+        linear-gradient(180deg, #1f1b24 0%, #141118 100%);
+      border: 6px solid #2e2736;
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.85),
+        inset 0 0 30px rgba(0, 0, 0, 0.72);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
     .shelf-cavity {
       background: linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.38) 35%, rgba(0,0,0,0.58) 100%);
       box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.8);
@@ -74,6 +84,13 @@
     .shelf-plank-oak {
       height: 12px;
       background: linear-gradient(180deg, #443c38 0%, #2b2522 65%, #171412 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 14px rgba(0, 0, 0, 0.75);
+      position: relative;
+    }
+    .shelf-plank-cassette {
+      height: 11px;
+      background: linear-gradient(180deg, #3c3345 0%, #241e2b 65%, #15111a 100%);
       border-top: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 8px 14px rgba(0, 0, 0, 0.75);
       position: relative;
@@ -128,8 +145,16 @@
         0 0 26px rgba(125, 211, 252, 0.12),
         inset 0 0 36px rgba(186, 230, 253, 0.14);
     }
+    body[data-season="winter"] .cabinet-cassette {
+      border-color: #465a70;
+      box-shadow:
+        0 25px 50px -12px rgba(2, 10, 23, 0.92),
+        0 0 24px rgba(125, 211, 252, 0.12),
+        inset 0 0 32px rgba(186, 230, 253, 0.12);
+    }
     body[data-season="winter"] .shelf-plank-walnut::before,
-    body[data-season="winter"] .shelf-plank-oak::before {
+    body[data-season="winter"] .shelf-plank-oak::before,
+    body[data-season="winter"] .shelf-plank-cassette::before {
       content: "";
       position: absolute;
       left: 0;
@@ -326,13 +351,16 @@
 
     <nav class="hidden md:flex max-w-7xl mx-auto px-5 gap-6 text-sm font-medium border-t border-amber-900/30">
       <button type="button" onclick="switchTab('room')" id="tab-room" class="tab-btn py-3 border-b-2 border-amber-400 text-amber-400 whitespace-nowrap cursor-pointer">
-        🏠 Mindkét Szekrény
+        🏠 Összes Szekrény
       </button>
       <button type="button" onclick="switchTab('vinyl')" id="tab-vinyl" class="tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer">
         ⚫ Vinyles Szekrény
       </button>
       <button type="button" onclick="switchTab('cd')" id="tab-cd" class="tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer">
         💿 CD-s Szekrény
+      </button>
+      <button type="button" onclick="switchTab('cassette')" id="tab-cassette" class="hidden tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer">
+        📼 Kazettás Szekrény
       </button>
       <button type="button" onclick="switchTab('stats')" id="tab-stats" class="tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer">
         📊 Gyűjtemény Statisztika
@@ -341,7 +369,7 @@
   </header>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#140e0a]/95 backdrop-blur-lg border-t border-amber-900/40 grid grid-cols-4 pt-1.5 nav-bottom-safe">
+  <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#140e0a]/95 backdrop-blur-lg border-t border-amber-900/40 grid grid-cols-4 pt-1.5 nav-bottom-safe">
     <button type="button" onclick="switchTab('room')" id="mob-tab-room" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-amber-400 active:scale-95 transition">
       <span class="text-xl leading-none">🏠</span>
       <span class="text-[11px] font-semibold mt-1">Szoba</span>
@@ -353,6 +381,10 @@
     <button type="button" onclick="switchTab('cd')" id="mob-tab-cd" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
       <span class="text-xl leading-none">💿</span>
       <span class="text-[11px] font-medium mt-1">CD</span>
+    </button>
+    <button type="button" onclick="switchTab('cassette')" id="mob-tab-cassette" class="hidden mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
+      <span class="text-xl leading-none">📼</span>
+      <span class="text-[11px] font-medium mt-1">Kazi</span>
     </button>
     <button type="button" onclick="switchTab('stats')" id="mob-tab-stats" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
       <span class="text-xl leading-none">📊</span>
@@ -429,7 +461,7 @@
       <div class="text-4xl">🪵💿</div>
       <h3 class="text-base sm:text-lg font-bold text-amber-100">Üresek még a polcok</h3>
       <p class="text-xs text-stone-400 leading-relaxed">
-        Add meg a Discogs felhasználónevedet a Beállításokban, és az oldal feltölti a Vinyles és a CD-s szekrényedet a saját lemezeiddel!
+        Add meg a Discogs felhasználónevedet a Beállításokban, és az oldal feltölti a szekrényeidet a saját lemezeiddel!
       </p>
       <button type="button" onclick="openModal('settingsModal')" class="bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 font-bold text-xs px-5 min-h-[42px] rounded-xl cursor-pointer">
         ⚙️ Discogs összekötése
@@ -468,6 +500,22 @@
           </span>
         </div>
         <div id="cdCabinetBody" class="cabinet-oak rounded-2xl overflow-hidden"></div>
+      </div>
+
+      <div id="cassetteCabinetWrapper" class="hidden lg:col-span-12 space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">📼</span>
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-purple-100 tracking-wide">KAZETTA SZEKRÉNY</h2>
+              <p class="text-[11px] text-stone-400">MC & műsoros kazetta tartó állvány</p>
+            </div>
+          </div>
+          <span id="cassetteCounterBadge" class="bg-purple-500/15 border border-purple-500/30 text-purple-300 text-xs font-bold px-3 py-1 rounded-full">
+            0 db
+          </span>
+        </div>
+        <div id="cassetteCabinetBody" class="cabinet-cassette rounded-2xl overflow-hidden"></div>
       </div>
     </section>
 
@@ -511,10 +559,11 @@
         <button type="button" onclick="closeModal('spinModal')" class="text-stone-400 hover:text-white w-9 h-9 flex items-center justify-center rounded-full bg-stone-800 text-xl leading-none cursor-pointer">&times;</button>
       </div>
 
-      <div class="grid grid-cols-3 bg-[#110c09] p-1 rounded-xl border border-amber-900/40 text-xs font-semibold">
+      <div id="spinModeGrid" class="grid grid-cols-3 bg-[#110c09] p-1 rounded-xl border border-amber-900/40 text-xs font-semibold">
         <button type="button" onclick="spinRandom('all')" id="spinMode-all" class="py-2 rounded-lg bg-amber-500 text-stone-950 font-bold cursor-pointer">🎛️ Bármi</button>
-        <button type="button" onclick="spinRandom('vinyl')" id="spinMode-vinyl" class="py-2 rounded-lg text-stone-400 cursor-pointer">⚫ Csak Vinyl</button>
-        <button type="button" onclick="spinRandom('cd')" id="spinMode-cd" class="py-2 rounded-lg text-stone-400 cursor-pointer">💿 Csak CD</button>
+        <button type="button" onclick="spinRandom('vinyl')" id="spinMode-vinyl" class="py-2 rounded-lg text-stone-400 cursor-pointer">⚫ Vinyl</button>
+        <button type="button" onclick="spinRandom('cd')" id="spinMode-cd" class="py-2 rounded-lg text-stone-400 cursor-pointer">💿 CD</button>
+        <button type="button" onclick="spinRandom('cassette')" id="spinMode-cassette" class="hidden py-2 rounded-lg text-stone-400 cursor-pointer">📼 Kazi</button>
       </div>
 
       <div id="spinResultBox" class="bg-[#110c09] border border-amber-900/40 rounded-2xl p-4 text-center space-y-3"></div>
@@ -712,8 +761,8 @@
 
           if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
           if (p.y < -14) { p.y = h + 10; p.x = Math.random() * w; }
-          if (p.x > w + 12) p.x = -12;
-          if (p.x < -12) p.x = w + 12;
+          if (p.x > w + 12) { p.x = -12; p.x = Math.random() * w; }
+          if (p.x < -12) { p.x = w + 12; }
 
           ctx.save();
           ctx.globalAlpha = p.alpha;
@@ -772,11 +821,47 @@
       token: ""
     };
 
+    function hasCassetteReleases() {
+      return state.releases.some(r => r.mediaType === "cassette");
+    }
+
+    function updateCassetteVisibility() {
+      const hasCass = hasCassetteReleases();
+
+      const tabCass = document.getElementById("tab-cassette");
+      const mobTabCass = document.getElementById("mob-tab-cassette");
+      const mobNav = document.getElementById("mobileBottomNav");
+      const spinCass = document.getElementById("spinMode-cassette");
+      const spinGrid = document.getElementById("spinModeGrid");
+      const cassWrap = document.getElementById("cassetteCabinetWrapper");
+
+      if (tabCass) tabCass.classList.toggle("hidden", !hasCass);
+      if (mobTabCass) mobTabCass.classList.toggle("hidden", !hasCass);
+      if (mobNav) {
+        mobNav.classList.toggle("grid-cols-5", hasCass);
+        mobNav.classList.toggle("grid-cols-4", !hasCass);
+      }
+      if (spinCass) spinCass.classList.toggle("hidden", !hasCass);
+      if (spinGrid) {
+        spinGrid.classList.toggle("grid-cols-4", hasCass);
+        spinGrid.classList.toggle("grid-cols-3", !hasCass);
+      }
+      if (cassWrap && !hasCass) {
+        cassWrap.classList.add("hidden");
+      }
+
+      if (!hasCass && state.activeTab === "cassette") {
+        state.activeTab = "room";
+        safeSetStorage("lp_active_tab", "room");
+      }
+    }
+
     function initApp() {
       try {
         applySeasonTheme();
         loadConfig();
         loadLocalState();
+        updateCassetteVisibility();
         setShelfStyle(state.shelfStyle, false);
 
         const searchEl = document.getElementById("searchInput");
@@ -784,7 +869,7 @@
           searchEl.value = "";
         }
 
-        if (state.activeTab && ["room", "vinyl", "cd", "stats"].includes(state.activeTab)) {
+        if (state.activeTab && ["room", "vinyl", "cd", "cassette", "stats"].includes(state.activeTab)) {
           switchTab(state.activeTab, false);
         }
 
@@ -993,6 +1078,7 @@
       const names = (formats || []).map(f => (f.name || "").toLowerCase());
       if (names.some(n => n.includes("vinyl") || n.includes("lp") || n.includes("lathe"))) return "vinyl";
       if (names.some(n => n.includes("cd") || n.includes("sacd") || n.includes("cdr"))) return "cd";
+      if (names.some(n => n.includes("cassette") || n.includes("tape") || n.includes("cartridge"))) return "cassette";
       return "other";
     }
 
@@ -1124,7 +1210,8 @@
           await fetchCollectionValue();
         }
 
-        renderAll();
+        updateCassetteVisibility();
+        switchTab(state.activeTab, false);
 
         showBanner(`✅ Polcok feltöltve! ${collected.length} kiadvány rendezve a szekrényekbe.`);
         setTimeout(hideBanner, 3500);
@@ -1218,7 +1305,11 @@
       if (!item || !box) return;
 
       const cover = item.coverImage || getCoverFallbackSvg();
-      const typeTag = item.mediaType === "vinyl" ? "⚫ VINYL" : item.mediaType === "cd" ? "💿 CD" : "📀";
+      const typeTag =
+        item.mediaType === "vinyl" ? "⚫ VINYL"
+        : item.mediaType === "cd" ? "💿 CD"
+        : item.mediaType === "cassette" ? "📼 KAZETTA"
+        : "📀";
 
       box.innerHTML = `
         <img src="${cover}" onerror="this.src='${getCoverFallbackSvg()}'" class="w-7 h-7 rounded object-cover border border-amber-500/40 shrink-0">
@@ -1300,7 +1391,12 @@
 
     function renderCabinetShelfUnit(items, kind) {
       const isVinyl = kind === "vinyl";
-      const plankClass = isVinyl ? "shelf-plank-walnut" : "shelf-plank-oak";
+      const isCassette = kind === "cassette";
+      const plankClass = isVinyl
+        ? "shelf-plank-walnut"
+        : isCassette
+          ? "shelf-plank-cassette"
+          : "shelf-plank-oak";
 
       if (items.length === 0) {
         return `
@@ -1312,12 +1408,17 @@
       }
 
       if (state.shelfStyle === "covers") {
-        const perShelf = isVinyl ? 4 : 5;
+        const perShelf = isVinyl ? 4 : isCassette ? 6 : 5;
+        const gridColsClass = isVinyl
+          ? "grid-cols-2 sm:grid-cols-4"
+          : isCassette
+            ? "grid-cols-3 sm:grid-cols-6"
+            : "grid-cols-3 sm:grid-cols-5";
         const rows = chunkArray(items, perShelf);
 
         return rows.map(row => `
           <div class="shelf-cavity px-3.5 pt-4 pb-0">
-            <div class="grid ${isVinyl ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3 sm:grid-cols-5"} gap-3 items-end">
+            <div class="grid ${gridColsClass} gap-3 items-end">
               ${row.map(r => {
                 const cover = r.coverImage || getCoverFallbackSvg();
                 const isFav = !!state.userMeta[r.instanceId]?.favorite;
@@ -1345,14 +1446,18 @@
         `).join("");
       }
 
-      const isFullWidth = state.activeTab === kind;
+      const isFullWidth = state.activeTab === kind || isCassette;
       const perShelf = isFullWidth
-        ? (isVinyl ? 26 : 32)
+        ? (isVinyl ? 26 : isCassette ? 38 : 32)
         : (isVinyl ? 16 : 18);
       const rows = chunkArray(items, perShelf);
 
       return rows.map((row, rowIdx) => {
-        const shelfHeightClass = isVinyl ? "h-44 sm:h-48" : "h-36 sm:h-40";
+        const shelfHeightClass = isVinyl
+          ? "h-44 sm:h-48"
+          : isCassette
+            ? "h-28 sm:h-32"
+            : "h-36 sm:h-40";
 
         return `
           <div class="shelf-cavity px-3 pt-5 pb-0 relative">
@@ -1362,7 +1467,9 @@
                 const isFav = !!state.userMeta[r.instanceId]?.favorite;
                 const thicknessClass = isVinyl
                   ? (r.isSpecial ? "w-7 sm:w-8 h-[92%]" : "w-6 sm:w-7 h-[89%]")
-                  : "w-5 sm:w-6 h-[86%]";
+                  : isCassette
+                    ? "w-4 sm:w-5 h-[84%]"
+                    : "w-5 sm:w-6 h-[86%]";
                 const shortLabel = `${r.artist} – ${r.title}`;
 
                 return `
@@ -1395,6 +1502,7 @@
     }
 
     function renderAll() {
+      updateCassetteVisibility();
       renderGenrePills();
 
       const emptyState = document.getElementById("emptyState");
@@ -1419,12 +1527,17 @@
       const filtered = getBaseFilteredReleases();
       const vinylItems = filtered.filter(r => r.mediaType === "vinyl");
       const cdItems = filtered.filter(r => r.mediaType === "cd");
+      const cassetteItems = filtered.filter(r => r.mediaType === "cassette");
 
       document.getElementById("vinylCounterBadge").textContent = `${vinylItems.length} db`;
       document.getElementById("cdCounterBadge").textContent = `${cdItems.length} db`;
+      document.getElementById("cassetteCounterBadge").textContent = `${cassetteItems.length} db`;
 
       document.getElementById("vinylCabinetBody").innerHTML = renderCabinetShelfUnit(vinylItems, "vinyl");
       document.getElementById("cdCabinetBody").innerHTML = renderCabinetShelfUnit(cdItems, "cd");
+      if (hasCassetteReleases()) {
+        document.getElementById("cassetteCabinetBody").innerHTML = renderCabinetShelfUnit(cassetteItems, "cassette");
+      }
 
       if (state.activeTab === "stats") {
         renderStatsView();
@@ -1664,23 +1777,27 @@
         openModal("settingsModal");
         return;
       }
-      const defaultMode = (state.activeTab === "vinyl" || state.activeTab === "cd") ? state.activeTab : "all";
+      updateCassetteVisibility();
+      const allowedTabs = hasCassetteReleases() ? ["vinyl", "cd", "cassette"] : ["vinyl", "cd"];
+      const defaultMode = allowedTabs.includes(state.activeTab) ? state.activeTab : "all";
       openModal("spinModal");
       spinRandom(defaultMode);
     }
 
     function spinRandom(mode = "all") {
-      ["all", "vinyl", "cd"].forEach(m => {
+      ["all", "vinyl", "cd", "cassette"].forEach(m => {
         const btn = document.getElementById(`spinMode-${m}`);
         if (!btn) return;
-        btn.className = m === mode
+        const hiddenClass = (m === "cassette" && !hasCassetteReleases()) ? "hidden " : "";
+        btn.className = hiddenClass + (m === mode
           ? "py-2 rounded-lg bg-amber-500 text-stone-950 font-bold cursor-pointer"
-          : "py-2 rounded-lg text-stone-400 cursor-pointer";
+          : "py-2 rounded-lg text-stone-400 cursor-pointer");
       });
 
       let pool = state.releases;
       if (mode === "vinyl") pool = pool.filter(r => r.mediaType === "vinyl");
       if (mode === "cd") pool = pool.filter(r => r.mediaType === "cd");
+      if (mode === "cassette") pool = pool.filter(r => r.mediaType === "cassette");
 
       const box = document.getElementById("spinResultBox");
       if (pool.length === 0) {
@@ -1697,7 +1814,7 @@
             <img src="${cover}" onerror="this.src='${getCoverFallbackSvg()}'" class="w-20 h-20 rounded-full object-cover border-2 border-amber-500/70">
           </div>
           <span class="absolute bottom-1 right-1 bg-[#1b130e] border border-amber-500/40 text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow">
-            ${chosen.mediaType === "vinyl" ? "⚫ Vinyl" : chosen.mediaType === "cd" ? "💿 CD" : "📀 Kiadvány"}
+            ${chosen.mediaType === "vinyl" ? "⚫ Vinyl" : chosen.mediaType === "cd" ? "💿 CD" : chosen.mediaType === "cassette" ? "📼 Kazetta" : "📀 Kiadvány"}
           </span>
         </div>
 
@@ -1735,6 +1852,7 @@
 
       let vinylSumEur = 0;
       let cdSumEur = 0;
+      let cassetteSumEur = 0;
       let pricedCount = 0;
       const pricedItems = [];
 
@@ -1744,6 +1862,7 @@
           pricedCount++;
           if (r.mediaType === "vinyl") vinylSumEur += cached.lowest_price;
           else if (r.mediaType === "cd") cdSumEur += cached.lowest_price;
+          else if (r.mediaType === "cassette") cassetteSumEur += cached.lowest_price;
           pricedItems.push({ item: r, priceEur: cached.lowest_price });
         }
       }
@@ -1751,6 +1870,8 @@
       const eurRate = state.fx.EUR || 405;
       const vinylSumHuf = Math.round(vinylSumEur * eurRate);
       const cdSumHuf = Math.round(cdSumEur * eurRate);
+      const cassetteSumHuf = Math.round(cassetteSumEur * eurRate);
+      const hasCass = hasCassetteReleases();
 
       const uniqueReleaseIds = new Set(state.releases.map(r => r.releaseId).filter(Boolean));
       const cachedCount = [...uniqueReleaseIds].filter(id => !!state.detailsCache[id]).length;
@@ -1856,13 +1977,22 @@
                     <span class="text-[10px] text-stone-500 block font-mono-label">${vinylSumEur.toFixed(2)} €</span>
                   </div>
                 </div>
-                <div class="flex items-center justify-between text-xs py-1">
+                <div class="flex items-center justify-between text-xs py-1 ${hasCass ? 'border-b border-amber-950/60' : ''}">
                   <span class="text-stone-300">💿 CD szekrény alsó értéke</span>
                   <div class="text-right">
                     <span class="font-bold text-sky-400">${formatHuf(cdSumHuf)}</span>
                     <span class="text-[10px] text-stone-500 block font-mono-label">${cdSumEur.toFixed(2)} €</span>
                   </div>
                 </div>
+                ${hasCass ? `
+                  <div class="flex items-center justify-between text-xs py-1">
+                    <span class="text-stone-300">📼 Kazetta szekrény alsó értéke</span>
+                    <div class="text-right">
+                      <span class="font-bold text-purple-400">${formatHuf(cassetteSumHuf)}</span>
+                      <span class="text-[10px] text-stone-500 block font-mono-label">${cassetteSumEur.toFixed(2)} €</span>
+                    </div>
+                  </div>
+                ` : ""}
               </div>
 
               <div class="bg-[#110c09] border border-amber-900/35 rounded-xl p-3 space-y-1.5">
@@ -1952,14 +2082,25 @@
     }
 
     function switchTab(tab, scroll = true) {
+      const hasCass = hasCassetteReleases();
+      if (tab === "cassette" && !hasCass) {
+        tab = "room";
+      }
+
       state.activeTab = tab;
       safeSetStorage("lp_active_tab", tab);
 
-      ["room", "vinyl", "cd", "stats"].forEach(t => {
+      ["room", "vinyl", "cd", "cassette", "stats"].forEach(t => {
         const dBtn = document.getElementById(`tab-${t}`);
-        if (dBtn) dBtn.className = "tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer";
+        if (dBtn) {
+          const hiddenClass = (t === "cassette" && !hasCass) ? "hidden " : "";
+          dBtn.className = hiddenClass + "tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer";
+        }
         const mBtn = document.getElementById(`mob-tab-${t}`);
-        if (mBtn) mBtn.className = "mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition";
+        if (mBtn) {
+          const hiddenClass = (t === "cassette" && !hasCass) ? "hidden " : "";
+          mBtn.className = hiddenClass + "mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition";
+        }
       });
 
       const activeD = document.getElementById(`tab-${tab}`);
@@ -1969,6 +2110,7 @@
 
       const vinylWrap = document.getElementById("vinylCabinetWrapper");
       const cdWrap = document.getElementById("cdCabinetWrapper");
+      const cassetteWrap = document.getElementById("cassetteCabinetWrapper");
       const cabinetsView = document.getElementById("view-cabinets");
       const statsView = document.getElementById("view-stats");
       const controlBar = document.getElementById("controlBar");
@@ -1988,14 +2130,27 @@
           cdWrap.classList.remove("hidden");
           vinylWrap.className = "lg:col-span-7 space-y-2.5";
           cdWrap.className = "lg:col-span-5 space-y-2.5";
+          if (hasCass) {
+            cassetteWrap.classList.remove("hidden");
+            cassetteWrap.className = "lg:col-span-12 space-y-2.5";
+          } else {
+            cassetteWrap.classList.add("hidden");
+          }
         } else if (tab === "vinyl") {
           vinylWrap.classList.remove("hidden");
           cdWrap.classList.add("hidden");
+          cassetteWrap.classList.add("hidden");
           vinylWrap.className = "lg:col-span-12 space-y-2.5";
         } else if (tab === "cd") {
           cdWrap.classList.remove("hidden");
           vinylWrap.classList.add("hidden");
+          cassetteWrap.classList.add("hidden");
           cdWrap.className = "lg:col-span-12 space-y-2.5";
+        } else if (tab === "cassette") {
+          cassetteWrap.classList.remove("hidden");
+          vinylWrap.classList.add("hidden");
+          cdWrap.classList.add("hidden");
+          cassetteWrap.className = "lg:col-span-12 space-y-2.5";
         }
         renderAll();
       }
@@ -2023,7 +2178,7 @@
       if (b) b.classList.add("hidden");
     }
   </script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
-<script src="./js/extras.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="./js/extras.js" defer></script>
 </body>
 </html>
