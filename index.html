@@ -724,6 +724,31 @@
         height: 42px;
       }
     }
+    /* ================= MI PÖRÖGJÖN? – CD & KAZETTA ================= */
+    .spin-cd-disc {
+      background: conic-gradient(from 0deg, #cbd5e1, #e2e8f0, #38bdf8, #94a3b8, #f1f5f9, #64748b, #cbd5e1);
+      animation: spinRecord 10s linear infinite;
+    }
+    .spin-cassette-box {
+      width: 176px;
+      height: 114px;
+      border-radius: 12px;
+      background: linear-gradient(160deg, #27272a 0%, #111114 100%);
+      border: 2px solid rgba(168, 85, 247, 0.7);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 34px rgba(0, 0, 0, 0.85);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .spin-cassette-reel {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 3px solid #e4e4e7;
+      border-top-color: #a855f7;
+      animation: spinRecord 2.8s linear infinite;
+    }
   </style>
   <link rel="stylesheet" href="./css/extras.css" />
 </head>
@@ -2409,11 +2434,39 @@
       const chosen = pool[Math.floor(Math.random() * pool.length)];
       const cover = chosen.coverImage || getCoverFallbackSvg();
 
-      box.innerHTML = `
-        <div class="relative w-48 h-48 mx-auto flex items-center justify-center">
+     let visualHtml = "";
+      if (chosen.mediaType === "cd") {
+        visualHtml = `
+          <div class="spin-cd-disc w-44 h-44 rounded-full border-2 border-slate-300/60 shadow-2xl flex items-center justify-center relative">
+            <img src="${cover}" onerror="this.src='${getCoverFallbackSvg()}'" class="w-16 h-16 rounded-full object-cover border-2 border-white/80 opacity-90">
+            <div class="w-5 h-5 rounded-full bg-[#110c09] border-2 border-slate-200 absolute"></div>
+          </div>
+        `;
+      } else if (chosen.mediaType === "cassette") {
+        visualHtml = `
+          <div class="spin-cassette-box">
+            <div class="h-9 rounded bg-stone-100 border border-stone-400 px-2 flex items-center gap-2 overflow-hidden">
+              <img src="${cover}" onerror="this.src='${getCoverFallbackSvg()}'" class="w-6 h-6 rounded-sm object-cover shrink-0">
+              <span class="text-[10px] font-bold text-stone-900 truncate font-mono-label">${chosen.title}</span>
+            </div>
+            <div class="h-8 mx-2 rounded bg-zinc-950 border border-zinc-700 flex items-center justify-around">
+              <span class="spin-cassette-reel"></span>
+              <span class="spin-cassette-reel"></span>
+            </div>
+            <div class="h-2.5 mx-6 rounded-t bg-zinc-950 border-t border-zinc-700"></div>
+          </div>
+        `;
+      } else {
+        visualHtml = `
           <div class="record-grooves w-44 h-44 rounded-full border border-stone-700 shadow-2xl flex items-center justify-center">
             <img src="${cover}" onerror="this.src='${getCoverFallbackSvg()}'" class="w-20 h-20 rounded-full object-cover border-2 border-amber-500/70">
           </div>
+        `;
+      }
+
+      box.innerHTML = `
+        <div class="relative w-48 h-48 mx-auto flex items-center justify-center">
+          ${visualHtml}
           <span class="absolute bottom-1 right-1 bg-[#1b130e] border border-amber-500/40 text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow">
             ${chosen.mediaType === "vinyl" ? "⚫ Vinyl" : chosen.mediaType === "cd" ? "💿 CD" : chosen.mediaType === "cassette" ? "📼 Kazetta" : "📀 Kiadvány"}
           </span>
@@ -2865,13 +2918,23 @@
     /* ================= MOST SZÓL (VINYL / CD / KAZETTA) ================= */
     let nowPlayingAnimTimer = null;
 
-    function setNowPlaying(instanceId) {
+  function setNowPlaying(instanceId) {
       const item = state.releases.find(r => r.instanceId === instanceId);
       if (!item) return;
+
       safeSetStorage("lp_now_playing_id", instanceId);
+      closeModal("detailModal");
       playShelfSfx("stand");
-      renderNowPlayingStand(true);
-      openReleaseDetail(instanceId);
+
+      const stand = document.getElementById("nowPlayingStand");
+      if (stand) {
+        stand.classList.remove("hidden");
+        stand.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      setTimeout(() => {
+        renderNowPlayingStand(true);
+      }, 120);
     }
 
     function clearNowPlaying() {
