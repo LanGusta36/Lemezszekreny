@@ -276,6 +276,65 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #140e0a; }
     ::-webkit-scrollbar-thumb { background: #4a2e1d; border-radius: 4px; }
+
+    /* ================= A-Z ELVÁLASZTÓK ================= */
+    .az-divider {
+      width: 20px;
+      min-width: 20px;
+      height: 96%;
+      background: linear-gradient(180deg, #e7c98f 0%, #c69c59 42%, #8b6530 100%);
+      color: #1c1208;
+      border-left: 1px solid rgba(255, 244, 214, 0.7);
+      border-right: 1px solid rgba(40, 22, 8, 0.85);
+      border-top: 2px solid #fde68a;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.75);
+      border-radius: 3px 3px 0 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 6px;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 11px;
+      line-height: 1;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    body[data-season="winter"] .az-divider {
+      background: linear-gradient(180deg, #e0f2fe 0%, #93c5fd 45%, #475569 100%);
+      border-top-color: #f0f9ff;
+      color: #0f172a;
+    }
+
+    /* ================= ÚJ SZERZEMÉNY JELVÉNY ================= */
+    .new-badge-dot {
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399, 0 0 14px rgba(52, 211, 153, 0.8);
+      animation: pulseNew 2s ease-in-out infinite;
+    }
+    @keyframes pulseNew {
+      0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+      50% { opacity: 0.45; transform: translateX(-50%) scale(0.8); }
+    }
+
+    /* ================= MOST SZÓL ÁLLVÁNY ================= */
+    #nowPlayingStand {
+      background: linear-gradient(135deg, rgba(42, 27, 18, 0.92) 0%, rgba(22, 14, 10, 0.96) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 225, 175, 0.14);
+    }
+    body[data-season="winter"] #nowPlayingStand {
+      background: linear-gradient(135deg, rgba(16, 32, 54, 0.88) 0%, rgba(10, 18, 31, 0.94) 100%);
+      border-color: rgba(186, 230, 253, 0.3);
+    }
   </style>
   <link rel="stylesheet" href="./css/extras.css" />
 </head>
@@ -456,6 +515,38 @@
       <div id="totalCollectionBadge" class="text-[11px] font-mono-label text-amber-300/80 shrink-0"></div>
     </div>
 
+    <!-- NOW PLAYING STAND -->
+    <div id="nowPlayingStand" class="hidden rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="relative w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0 flex items-center justify-center">
+          <div id="nowPlayingDisc" class="record-grooves absolute right-0 w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-stone-600 shadow-lg flex items-center justify-center">
+            <div class="w-4 h-4 rounded-full bg-amber-500 border border-stone-900"></div>
+          </div>
+          <img id="nowPlayingCover" src="" alt="" class="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-lg object-cover border border-amber-400/50 shadow-xl mr-3 bg-stone-950">
+        </div>
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Most szól az állványon
+          </div>
+          <div id="nowPlayingTitle" class="text-sm sm:text-base font-extrabold text-white truncate mt-0.5"></div>
+          <div id="nowPlayingMeta" class="text-[11px] text-stone-400 truncate"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="nowPlayingDetailBtn" class="bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-bold px-3 min-h-[36px] rounded-xl cursor-pointer transition">
+          🎵 Dallista
+        </button>
+        <button type="button" id="nowPlayingScrobbleBtn" class="bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-200 text-xs font-bold px-3 min-h-[36px] rounded-xl cursor-pointer transition">
+          🎧 Scrobble
+        </button>
+        <button type="button" onclick="clearNowPlaying()" title="Levétel az állványról" class="bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-bold w-9 h-9 rounded-xl cursor-pointer flex items-center justify-center transition">
+          &times;
+        </button>
+      </div>
+    </div>
+
     <!-- Empty State -->
     <div id="emptyState" class="hidden bg-[#1b130e] border-2 border-dashed border-amber-900/50 rounded-3xl p-8 text-center max-w-lg mx-auto space-y-3">
       <div class="text-4xl">🪵💿</div>
@@ -604,6 +695,14 @@
             <option value="off">🚫 Kikapcsolva (klasszikus nézet)</option>
           </select>
         </div>
+
+        <label class="flex items-center justify-between bg-[#110c09] border border-amber-900/40 rounded-xl px-3 min-h-[42px] cursor-pointer">
+          <div>
+            <span class="text-amber-200 font-semibold block">🔊 Hangeffektek (papírtok & polc hang)</span>
+            <span class="text-[10px] text-stone-400">Halk suhogás lemezkihúzáskor és állványra tételkor</span>
+          </div>
+          <input type="checkbox" id="cfgSfxEnabled" onchange="toggleSfx(this.checked)" class="accent-amber-500 w-4 h-4 rounded shrink-0">
+        </label>
       </div>
 
       <div class="bg-[#110c09] p-3 rounded-2xl border border-amber-900/35 space-y-2 text-xs">
@@ -863,6 +962,10 @@
         loadLocalState();
         updateCassetteVisibility();
         setShelfStyle(state.shelfStyle, false);
+
+        const sfxEl = document.getElementById("cfgSfxEnabled");
+        if (sfxEl) sfxEl.checked = isSfxEnabled();
+        renderNowPlayingStand();
 
         const searchEl = document.getElementById("searchInput");
         if (searchEl && searchEl.value) {
@@ -1211,6 +1314,7 @@
         }
 
         updateCassetteVisibility();
+        renderNowPlayingStand();
         switchTab(state.activeTab, false);
 
         showBanner(`✅ Polcok feltöltve! ${collected.length} kiadvány rendezve a szekrényekbe.`);
@@ -1338,6 +1442,7 @@
       }
 
       el.classList.add("spine-pulled");
+      playShelfSfx("pull");
 
       const rect = el.getBoundingClientRect();
       const cover = item.coverImage || getCoverFallbackSvg();
@@ -1430,6 +1535,7 @@
                   >
                     <img src="${cover}" alt="${r.title}" loading="lazy" onerror="this.src='${getCoverFallbackSvg()}'" class="w-full h-full object-cover">
                     <div class="absolute top-1.5 right-1.5 flex gap-1">
+                      ${isNewAddition(r) ? `<span class="bg-emerald-500 text-stone-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded">NEW</span>` : ""}
                       ${r.isSpecial ? `<span class="bg-purple-950/90 text-purple-200 text-[9px] px-1 py-0.5 rounded">✨</span>` : ""}
                       ${isFav ? `<span class="bg-amber-500 text-stone-950 text-[9px] font-bold px-1 py-0.5 rounded">⭐</span>` : ""}
                     </div>
@@ -1452,6 +1558,10 @@
         : (isVinyl ? 16 : 18);
       const rows = chunkArray(items, perShelf);
 
+      const sortMode = document.getElementById("sortSelect")?.value || "artist_asc";
+      const showAzDividers = sortMode === "artist_asc";
+      let lastLetter = null;
+
       return rows.map((row, rowIdx) => {
         const shelfHeightClass = isVinyl
           ? "h-44 sm:h-48"
@@ -1463,8 +1573,18 @@
           <div class="shelf-cavity px-3 pt-5 pb-0 relative">
             <div class="flex items-end gap-[3px] ${shelfHeightClass} overflow-x-auto no-scrollbar pt-2">
               ${row.map(r => {
+                let dividerHtml = "";
+                if (showAzDividers) {
+                  const letter = getSortLetter(r.artist);
+                  if (letter !== lastLetter) {
+                    lastLetter = letter;
+                    dividerHtml = `<div class="az-divider" title="${letter}">${letter}</div>`;
+                  }
+                }
+
                 const pal = getSpinePalette(r);
                 const isFav = !!state.userMeta[r.instanceId]?.favorite;
+                const isNew = isNewAddition(r);
                 const thicknessClass = isVinyl
                   ? (r.isSpecial ? "w-7 sm:w-8 h-[92%]" : "w-6 sm:w-7 h-[89%]")
                   : isCassette
@@ -1472,16 +1592,17 @@
                     : "w-5 sm:w-6 h-[86%]";
                 const shortLabel = `${r.artist} – ${r.title}`;
 
-                return `
+                return `${dividerHtml}
                   <button
                     type="button"
                     onmouseenter="previewHoverItem('${r.instanceId}')"
                     onclick="pullOutAndOpen('${r.instanceId}', this)"
-                    title="${shortLabel} (${r.year || ''})"
+                    title="${shortLabel} (${r.year || ''})${isNew ? ' • Új szerzemény' : ''}"
                     style="background: ${pal.bg}; color: ${pal.text}; border-left: 1px solid ${pal.border}; border-top: 1px solid ${pal.border};"
-                    class="spine-item ${thicknessClass} rounded-t-[3px] px-0.5 py-1.5 flex items-center justify-between overflow-hidden shadow-md cursor-pointer shrink-0 select-none"
+                    class="spine-item relative ${thicknessClass} rounded-t-[3px] px-0.5 py-1.5 flex items-center justify-between overflow-hidden shadow-md cursor-pointer shrink-0 select-none"
                   >
-                    <span class="text-[9px] sm:text-[10px] font-bold tracking-tight truncate max-h-[82%] leading-none">
+                    ${isNew ? `<span class="new-badge-dot"></span>` : ""}
+                    <span class="text-[9px] sm:text-[10px] font-bold tracking-tight truncate max-h-[82%] leading-none ${isNew ? 'mt-2' : ''}">
                       ${shortLabel}
                     </span>
                     <span class="text-[8px] opacity-75 font-mono-label shrink-0">
@@ -1627,6 +1748,7 @@
         ? full.images[0].uri
         : (item.coverImage || getCoverFallbackSvg());
       const meta = state.userMeta[item.instanceId] || { favorite: false, note: "" };
+      const isNowPlaying = safeGetStorage("lp_now_playing_id") === item.instanceId;
 
       const tracklist = (full && Array.isArray(full.tracklist)) ? full.tracklist : [];
       const rating = full?.community?.rating?.average ? `${full.community.rating.average.toFixed(2)} / 5 (${full.community.rating.count})` : null;
@@ -1668,6 +1790,13 @@
                 : "bg-[#110c09] text-amber-300 border-amber-900/40 hover:border-amber-500/40"
             }">
               ${meta.favorite ? "⭐ Kedvencnek jelölve" : "☆ Kedvencekhez adás"}
+            </button>
+            <button type="button" onclick="${isNowPlaying ? "clearNowPlaying(); openReleaseDetail('" + item.instanceId + "')" : "setNowPlaying('" + item.instanceId + "')"}" class="px-3.5 min-h-[40px] rounded-xl text-xs font-bold cursor-pointer border transition ${
+              isNowPlaying
+                ? "bg-emerald-500/25 text-emerald-300 border-emerald-500/45"
+                : "bg-[#110c09] text-emerald-300 border-emerald-900/40 hover:border-emerald-500/40"
+            }">
+              ${isNowPlaying ? "⏸️ Állványon" : "▶️ Most szól"}
             </button>
             <button
               type="button"
@@ -2184,6 +2313,7 @@
       const b = document.getElementById("statusBanner");
       if (b) b.classList.add("hidden");
     }
+
     async function openInOpenScrobbler(instanceId) {
       const item = state.releases.find(r => r.instanceId === instanceId);
       if (!item) return;
@@ -2199,6 +2329,127 @@
       }
 
       window.open("https://openscrobbler.com/scrobble/album", "_blank", "noopener,noreferrer");
+    }
+
+    /* ================= HANGEFFEKTEK (WEB AUDIO API) ================= */
+    let sfxCtx = null;
+
+    function isSfxEnabled() {
+      return safeGetStorage("lp_sfx_enabled") === "1";
+    }
+
+    function toggleSfx(enabled) {
+      safeSetStorage("lp_sfx_enabled", enabled ? "1" : "0");
+      if (enabled) playShelfSfx("tap");
+    }
+
+    function playShelfSfx(type = "pull") {
+      if (!isSfxEnabled()) return;
+      try {
+        if (!sfxCtx) {
+          sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (sfxCtx.state === "suspended") sfxCtx.resume();
+        const now = sfxCtx.currentTime;
+
+        if (type === "pull") {
+          const bufferSize = Math.floor(sfxCtx.sampleRate * 0.16);
+          const buffer = sfxCtx.createBuffer(1, bufferSize, sfxCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+          }
+          const noise = sfxCtx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = sfxCtx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(1400, now);
+          filter.Q.setValueAtTime(1.2, now);
+          const gain = sfxCtx.createGain();
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(sfxCtx.destination);
+          noise.start(now);
+        } else {
+          const osc = sfxCtx.createOscillator();
+          const gain = sfxCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(type === "stand" ? 260 : 190, now);
+          osc.frequency.exponentialRampToValueAtTime(85, now + 0.08);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(sfxCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        }
+      } catch (e) {}
+    }
+
+    /* ================= ÚJ SZERZEMÉNY (30 NAP) ================= */
+    function isNewAddition(item) {
+      if (!item || !item.dateAdded) return false;
+      const addedMs = new Date(item.dateAdded).getTime();
+      if (isNaN(addedMs)) return false;
+      const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+      return (Date.now() - addedMs) <= thirtyDaysMs;
+    }
+
+    /* ================= MOST SZÓL ÁLLVÁNY ================= */
+    function setNowPlaying(instanceId) {
+      const item = state.releases.find(r => r.instanceId === instanceId);
+      if (!item) return;
+      safeSetStorage("lp_now_playing_id", instanceId);
+      playShelfSfx("stand");
+      renderNowPlayingStand();
+      openReleaseDetail(instanceId);
+    }
+
+    function clearNowPlaying() {
+      safeSetStorage("lp_now_playing_id", "");
+      playShelfSfx("tap");
+      renderNowPlayingStand();
+    }
+
+    function renderNowPlayingStand() {
+      const stand = document.getElementById("nowPlayingStand");
+      if (!stand) return;
+
+      const id = safeGetStorage("lp_now_playing_id");
+      const item = id ? state.releases.find(r => r.instanceId === id) : null;
+      if (!item) {
+        stand.classList.add("hidden");
+        return;
+      }
+
+      const coverEl = document.getElementById("nowPlayingCover");
+      const discEl = document.getElementById("nowPlayingDisc");
+      const titleEl = document.getElementById("nowPlayingTitle");
+      const metaEl = document.getElementById("nowPlayingMeta");
+      const detailBtn = document.getElementById("nowPlayingDetailBtn");
+      const scrobbleBtn = document.getElementById("nowPlayingScrobbleBtn");
+
+      coverEl.src = item.coverImage || getCoverFallbackSvg();
+      coverEl.onerror = () => { coverEl.src = getCoverFallbackSvg(); };
+
+      discEl.style.background = item.mediaType === "cd"
+        ? "radial-gradient(circle, #111 18%, #94a3b8 20%, #e2e8f0 48%, #64748b 75%, #cbd5e1 100%)"
+        : "radial-gradient(circle, transparent 31%, rgba(255,255,255,0.08) 32%, transparent 34%, rgba(255,255,255,0.06) 52%, transparent 54%), radial-gradient(circle, #18181b 0%, #09090b 100%)";
+
+      titleEl.textContent = `${item.artist} – ${item.title}`;
+      metaEl.textContent = `${item.year ? item.year + " • " : ""}${item.formatLabel}`;
+      detailBtn.onclick = () => openReleaseDetail(item.instanceId);
+      scrobbleBtn.onclick = () => openInOpenScrobbler(item.instanceId);
+
+      stand.classList.remove("hidden");
+    }
+
+    function getSortLetter(artist) {
+      const clean = (artist || "#").trim().replace(/^(The|A|Az)\s+/i, "");
+      const ch = clean.charAt(0).toUpperCase();
+      return /[A-ZÁÉÍÓÖŐÚÜŰ]/.test(ch) ? ch : "#";
     }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
