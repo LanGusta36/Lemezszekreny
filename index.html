@@ -1669,6 +1669,13 @@
             }">
               ${meta.favorite ? "⭐ Kedvencnek jelölve" : "☆ Kedvencekhez adás"}
             </button>
+            <button
+              type="button"
+              onclick="openInOpenScrobbler('${item.instanceId}')"
+              class="bg-rose-600/20 hover:bg-rose-600/35 text-rose-200 border border-rose-500/40 px-3.5 min-h-[40px] rounded-xl text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition"
+            >
+              🎧 Scrobble
+            </button>
             <a href="https://www.discogs.com/release/${item.releaseId}" target="_blank" rel="noopener noreferrer" class="bg-[#110c09] hover:bg-stone-900 text-stone-200 border border-amber-900/40 px-3.5 min-h-[40px] rounded-xl text-xs font-semibold flex items-center justify-center">
               Discogs ↗
             </a>
@@ -2176,6 +2183,22 @@
     function hideBanner() {
       const b = document.getElementById("statusBanner");
       if (b) b.classList.add("hidden");
+    }
+    async function openInOpenScrobbler(instanceId) {
+      const item = state.releases.find(r => r.instanceId === instanceId);
+      if (!item) return;
+
+      const query = `${item.artist} - ${item.title}`;
+      try {
+        await navigator.clipboard.writeText(query);
+        showBanner(`📋 Vágólapra másolva: "${query}" – illeszd be az Open Scrobblerben!`);
+        setTimeout(hideBanner, 4000);
+      } catch (e) {
+        showBanner(`🎧 Megnyitás az Open Scrobblerben: "${query}"`);
+        setTimeout(hideBanner, 4000);
+      }
+
+      window.open("https://openscrobbler.com/scrobble/album", "_blank", "noopener,noreferrer");
     }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
