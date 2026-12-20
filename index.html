@@ -325,15 +325,184 @@
       50% { opacity: 0.45; transform: translateX(-50%) scale(0.8); }
     }
 
-    /* ================= MOST SZÓL ÁLLVÁNY ================= */
+    /* ================= MOST SZÓL LEMEZJÁTSZÓ ================= */
     #nowPlayingStand {
-      background: linear-gradient(135deg, rgba(42, 27, 18, 0.92) 0%, rgba(22, 14, 10, 0.96) 100%);
+      background: linear-gradient(135deg, rgba(42, 27, 18, 0.94) 0%, rgba(20, 13, 9, 0.97) 100%);
       border: 1px solid rgba(251, 191, 36, 0.35);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 225, 175, 0.14);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 225, 175, 0.14);
+      transition: opacity 0.35s ease, transform 0.35s ease;
     }
     body[data-season="winter"] #nowPlayingStand {
-      background: linear-gradient(135deg, rgba(16, 32, 54, 0.88) 0%, rgba(10, 18, 31, 0.94) 100%);
-      border-color: rgba(186, 230, 253, 0.3);
+      background: linear-gradient(135deg, rgba(16, 32, 54, 0.9) 0%, rgba(10, 18, 31, 0.95) 100%);
+      border-color: rgba(186, 230, 253, 0.32);
+    }
+
+    .tt-deck {
+      position: relative;
+      width: 118px;
+      height: 92px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #2d2018 0%, #19120e 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.28);
+      box-shadow:
+        inset 0 2px 6px rgba(255, 255, 255, 0.06),
+        inset 0 -4px 10px rgba(0, 0, 0, 0.7),
+        0 8px 18px rgba(0, 0, 0, 0.75);
+      flex-shrink: 0;
+      overflow: visible;
+    }
+    body[data-season="winter"] .tt-deck {
+      background: linear-gradient(145deg, #1d314a 0%, #0f1b2c 100%);
+      border-color: rgba(186, 230, 253, 0.35);
+    }
+
+    .tt-platter {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 78px;
+      height: 78px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #1f1f23 0%, #111114 78%, #3f3f46 92%, #71717a 100%);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.8), inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tt-disc {
+      width: 70px;
+      height: 70px;
+      border-radius: 9999px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+    }
+    .tt-disc.tt-disc-vinyl {
+      background:
+        radial-gradient(circle, transparent 31%, rgba(255,255,255,0.08) 32%, transparent 34%, rgba(255,255,255,0.06) 48%, transparent 50%, rgba(255,255,255,0.07) 64%, transparent 66%),
+        radial-gradient(circle, #18181b 0%, #09090b 100%);
+    }
+    .tt-disc.tt-disc-cd {
+      background: radial-gradient(circle, #111 18%, #94a3b8 20%, #e2e8f0 48%, #64748b 75%, #cbd5e1 100%);
+    }
+    .tt-disc-enter {
+      transform: translateX(-64px) scale(0.88) rotate(-35deg);
+      opacity: 0.25;
+    }
+    .tt-disc-spinning .tt-disc-inner {
+      animation: spinRecord 3.8s linear infinite;
+    }
+    .tt-disc-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .tt-label {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      object-fit: cover;
+      border: 1.5px solid rgba(251, 191, 36, 0.8);
+    }
+    .tt-spindle {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: #e5e7eb;
+      border: 1px solid #111;
+      z-index: 3;
+    }
+
+    /* Hangkar */
+    .tt-tonearm-wrap {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 20px;
+      height: 20px;
+      z-index: 12;
+      pointer-events: none;
+    }
+    .tt-pivot {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #d6d3d1 0%, #57534e 70%, #292524 100%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+      position: relative;
+    }
+    .tt-arm {
+      position: absolute;
+      top: 9px;
+      left: 8px;
+      width: 3px;
+      height: 54px;
+      background: linear-gradient(90deg, #a8a29e 0%, #f5f5f4 50%, #78716c 100%);
+      border-radius: 2px;
+      transform-origin: top center;
+      transform: rotate(-16deg);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.65);
+    }
+    .tt-arm::after {
+      content: "";
+      position: absolute;
+      bottom: -4px;
+      left: -3px;
+      width: 9px;
+      height: 12px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      border: 1px solid #1c1917;
+      transform: rotate(18deg);
+    }
+    .tt-tonearm-wrap.is-playing .tt-arm {
+      transform: rotate(24deg);
+    }
+
+    .tt-led {
+      position: absolute;
+      bottom: 8px;
+      right: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #44403c;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .tt-led.is-on {
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399, 0 0 12px rgba(52, 211, 153, 0.8);
+    }
+
+    @media (max-width: 640px) {
+      .tt-deck {
+        width: 106px;
+        height: 84px;
+      }
+      .tt-platter {
+        left: 8px;
+        width: 70px;
+        height: 70px;
+      }
+      .tt-disc {
+        width: 62px;
+        height: 62px;
+      }
+      .tt-arm {
+        height: 48px;
+      }
     }
   </style>
   <link rel="stylesheet" href="./css/extras.css" />
@@ -515,19 +684,36 @@
       <div id="totalCollectionBadge" class="text-[11px] font-mono-label text-amber-300/80 shrink-0"></div>
     </div>
 
-    <!-- NOW PLAYING STAND -->
-    <div id="nowPlayingStand" class="hidden rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-3.5 min-w-0">
-        <div class="relative w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0 flex items-center justify-center">
-          <div id="nowPlayingDisc" class="record-grooves absolute right-0 w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-stone-600 shadow-lg flex items-center justify-center">
-            <div class="w-4 h-4 rounded-full bg-amber-500 border border-stone-900"></div>
+    <!-- NOW PLAYING TURNTABLE STAND -->
+    <div id="nowPlayingStand" class="hidden rounded-2xl p-3 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+      <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+        <!-- Borító a tokban -->
+        <img id="nowPlayingCover" src="" alt="" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border-2 border-amber-400/50 shadow-2xl shrink-0 bg-stone-950">
+
+        <!-- Animált lemezjátszó -->
+        <div class="tt-deck" aria-hidden="true">
+          <div class="tt-platter">
+            <div id="nowPlayingDisc" class="tt-disc tt-disc-vinyl">
+              <div class="tt-disc-inner">
+                <img id="nowPlayingLabelImg" src="" alt="" class="tt-label">
+                <span class="tt-spindle"></span>
+              </div>
+            </div>
           </div>
-          <img id="nowPlayingCover" src="" alt="" class="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-lg object-cover border border-amber-400/50 shadow-xl mr-3 bg-stone-950">
+
+          <div id="nowPlayingTonearm" class="tt-tonearm-wrap">
+            <div class="tt-pivot">
+              <div class="tt-arm"></div>
+            </div>
+          </div>
+
+          <span id="nowPlayingLed" class="tt-led"></span>
         </div>
+
         <div class="min-w-0">
           <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Most szól az állványon
+            Most szól a lemezjátszón
           </div>
           <div id="nowPlayingTitle" class="text-sm sm:text-base font-extrabold text-white truncate mt-0.5"></div>
           <div id="nowPlayingMeta" class="text-[11px] text-stone-400 truncate"></div>
@@ -541,7 +727,7 @@
         <button type="button" id="nowPlayingScrobbleBtn" class="bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-200 text-xs font-bold px-3 min-h-[36px] rounded-xl cursor-pointer transition">
           🎧 Scrobble
         </button>
-        <button type="button" onclick="clearNowPlaying()" title="Levétel az állványról" class="bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-bold w-9 h-9 rounded-xl cursor-pointer flex items-center justify-center transition">
+        <button type="button" onclick="clearNowPlaying()" title="Lejátszó leállítása" class="bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-bold w-9 h-9 rounded-xl cursor-pointer flex items-center justify-center transition">
           &times;
         </button>
       </div>
@@ -2397,23 +2583,41 @@
       return (Date.now() - addedMs) <= thirtyDaysMs;
     }
 
-    /* ================= MOST SZÓL ÁLLVÁNY ================= */
+    /* ================= MOST SZÓL LEMEZJÁTSZÓ ================= */
+    let nowPlayingAnimTimer = null;
+
     function setNowPlaying(instanceId) {
       const item = state.releases.find(r => r.instanceId === instanceId);
       if (!item) return;
       safeSetStorage("lp_now_playing_id", instanceId);
       playShelfSfx("stand");
-      renderNowPlayingStand();
+      renderNowPlayingStand(true);
       openReleaseDetail(instanceId);
     }
 
     function clearNowPlaying() {
-      safeSetStorage("lp_now_playing_id", "");
+      const stand = document.getElementById("nowPlayingStand");
+      const arm = document.getElementById("nowPlayingTonearm");
+      const disc = document.getElementById("nowPlayingDisc");
+      const led = document.getElementById("nowPlayingLed");
+
+      if (nowPlayingAnimTimer) {
+        clearTimeout(nowPlayingAnimTimer);
+        nowPlayingAnimTimer = null;
+      }
+
+      if (arm) arm.classList.remove("is-playing");
+      if (disc) disc.classList.remove("tt-disc-spinning");
+      if (led) led.classList.remove("is-on");
       playShelfSfx("tap");
-      renderNowPlayingStand();
+
+      setTimeout(() => {
+        safeSetStorage("lp_now_playing_id", "");
+        if (stand) stand.classList.add("hidden");
+      }, 520);
     }
 
-    function renderNowPlayingStand() {
+    function renderNowPlayingStand(animateDrop = false) {
       const stand = document.getElementById("nowPlayingStand");
       if (!stand) return;
 
@@ -2425,18 +2629,25 @@
       }
 
       const coverEl = document.getElementById("nowPlayingCover");
+      const labelEl = document.getElementById("nowPlayingLabelImg");
       const discEl = document.getElementById("nowPlayingDisc");
+      const armEl = document.getElementById("nowPlayingTonearm");
+      const ledEl = document.getElementById("nowPlayingLed");
       const titleEl = document.getElementById("nowPlayingTitle");
       const metaEl = document.getElementById("nowPlayingMeta");
       const detailBtn = document.getElementById("nowPlayingDetailBtn");
       const scrobbleBtn = document.getElementById("nowPlayingScrobbleBtn");
 
-      coverEl.src = item.coverImage || getCoverFallbackSvg();
+      const cover = item.coverImage || getCoverFallbackSvg();
+      coverEl.src = cover;
       coverEl.onerror = () => { coverEl.src = getCoverFallbackSvg(); };
+      if (labelEl) {
+        labelEl.src = cover;
+        labelEl.onerror = () => { labelEl.src = getCoverFallbackSvg(); };
+      }
 
-      discEl.style.background = item.mediaType === "cd"
-        ? "radial-gradient(circle, #111 18%, #94a3b8 20%, #e2e8f0 48%, #64748b 75%, #cbd5e1 100%)"
-        : "radial-gradient(circle, transparent 31%, rgba(255,255,255,0.08) 32%, transparent 34%, rgba(255,255,255,0.06) 52%, transparent 54%), radial-gradient(circle, #18181b 0%, #09090b 100%)";
+      discEl.classList.toggle("tt-disc-cd", item.mediaType === "cd");
+      discEl.classList.toggle("tt-disc-vinyl", item.mediaType !== "cd");
 
       titleEl.textContent = `${item.artist} – ${item.title}`;
       metaEl.textContent = `${item.year ? item.year + " • " : ""}${item.formatLabel}`;
@@ -2444,6 +2655,36 @@
       scrobbleBtn.onclick = () => openInOpenScrobbler(item.instanceId);
 
       stand.classList.remove("hidden");
+
+      if (nowPlayingAnimTimer) {
+        clearTimeout(nowPlayingAnimTimer);
+        nowPlayingAnimTimer = null;
+      }
+
+      if (animateDrop) {
+        armEl.classList.remove("is-playing");
+        discEl.classList.remove("tt-disc-spinning");
+        ledEl.classList.remove("is-on");
+        discEl.classList.add("tt-disc-enter");
+
+        // Reflow kényszerítése, hogy a böngésző lejátssza a becsúszást
+        void discEl.offsetWidth;
+
+        requestAnimationFrame(() => {
+          discEl.classList.remove("tt-disc-enter");
+          ledEl.classList.add("is-on");
+        });
+
+        nowPlayingAnimTimer = setTimeout(() => {
+          armEl.classList.add("is-playing");
+          discEl.classList.add("tt-disc-spinning");
+        }, 550);
+      } else {
+        discEl.classList.remove("tt-disc-enter");
+        ledEl.classList.add("is-on");
+        armEl.classList.add("is-playing");
+        discEl.classList.add("tt-disc-spinning");
+      }
     }
 
     function getSortLetter(artist) {
