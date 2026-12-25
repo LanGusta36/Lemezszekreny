@@ -698,6 +698,32 @@
       justify-content: space-between;
     }
 
+    /* ================= MI PÖRÖGJÖN? – CD & KAZETTA ================= */
+    .spin-cd-disc {
+      background: conic-gradient(from 0deg, #cbd5e1, #e2e8f0, #38bdf8, #94a3b8, #f1f5f9, #64748b, #cbd5e1);
+      animation: spinRecord 10s linear infinite;
+    }
+    .spin-cassette-box {
+      width: 176px;
+      height: 114px;
+      border-radius: 12px;
+      background: linear-gradient(160deg, #27272a 0%, #111114 100%);
+      border: 2px solid rgba(168, 85, 247, 0.7);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 34px rgba(0, 0, 0, 0.85);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .spin-cassette-reel {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 3px solid #e4e4e7;
+      border-top-color: #a855f7;
+      animation: spinRecord 2.8s linear infinite;
+    }
+
     @media (max-width: 640px) {
       .tt-deck {
         width: 112px;
@@ -724,37 +750,12 @@
         height: 42px;
       }
     }
-    /* ================= MI PÖRÖGJÖN? – CD & KAZETTA ================= */
-    .spin-cd-disc {
-      background: conic-gradient(from 0deg, #cbd5e1, #e2e8f0, #38bdf8, #94a3b8, #f1f5f9, #64748b, #cbd5e1);
-      animation: spinRecord 10s linear infinite;
-    }
-    .spin-cassette-box {
-      width: 176px;
-      height: 114px;
-      border-radius: 12px;
-      background: linear-gradient(160deg, #27272a 0%, #111114 100%);
-      border: 2px solid rgba(168, 85, 247, 0.7);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 34px rgba(0, 0, 0, 0.85);
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .spin-cassette-reel {
-      width: 24px;
-      height: 24px;
-      border-radius: 9999px;
-      border: 3px solid #e4e4e7;
-      border-top-color: #a855f7;
-      animation: spinRecord 2.8s linear infinite;
-    }
   </style>
   <link rel="stylesheet" href="./css/extras.css" />
 </head>
 <body class="pb-28 md:pb-10">
 
-  <!-- Szezonális animáció réteg (havazás / szirmok / falevelek) -->
+  <!-- Szezonális animáció réteg -->
   <canvas id="seasonCanvas"></canvas>
 
   <!-- Top Header -->
@@ -822,7 +823,7 @@
       </div>
     </div>
 
-    <nav class="hidden md:flex max-w-7xl mx-auto px-5 gap-6 text-sm font-medium border-t border-amber-900/30">
+    <nav class="hidden md:flex max-w-7xl mx-auto px-5 gap-6 text-sm font-medium border-t border-amber-900/30 overflow-x-auto no-scrollbar">
       <button type="button" onclick="switchTab('room')" id="tab-room" class="tab-btn py-3 border-b-2 border-amber-400 text-amber-400 whitespace-nowrap cursor-pointer">
         🏠 Összes Szekrény
       </button>
@@ -838,30 +839,37 @@
       <button type="button" onclick="switchTab('stats')" id="tab-stats" class="tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer">
         📊 Gyűjtemény Statisztika
       </button>
+      <button type="button" onclick="switchTab('compare')" id="tab-compare" class="tab-btn py-3 border-b-2 border-transparent text-stone-400 hover:text-amber-200 whitespace-nowrap cursor-pointer">
+        🤝 Összehasonlítás
+      </button>
     </nav>
   </header>
 
   <!-- Mobile Bottom Navigation -->
-  <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#140e0a]/95 backdrop-blur-lg border-t border-amber-900/40 grid grid-cols-4 pt-1.5 nav-bottom-safe">
+  <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#140e0a]/95 backdrop-blur-lg border-t border-amber-900/40 grid grid-cols-5 pt-1.5 nav-bottom-safe">
     <button type="button" onclick="switchTab('room')" id="mob-tab-room" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-amber-400 active:scale-95 transition">
       <span class="text-xl leading-none">🏠</span>
-      <span class="text-[11px] font-semibold mt-1">Szoba</span>
+      <span class="text-[10px] font-semibold mt-1">Szoba</span>
     </button>
     <button type="button" onclick="switchTab('vinyl')" id="mob-tab-vinyl" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
       <span class="text-xl leading-none">⚫</span>
-      <span class="text-[11px] font-medium mt-1">Vinyl</span>
+      <span class="text-[10px] font-medium mt-1">Vinyl</span>
     </button>
     <button type="button" onclick="switchTab('cd')" id="mob-tab-cd" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
       <span class="text-xl leading-none">💿</span>
-      <span class="text-[11px] font-medium mt-1">CD</span>
+      <span class="text-[10px] font-medium mt-1">CD</span>
     </button>
     <button type="button" onclick="switchTab('cassette')" id="mob-tab-cassette" class="hidden mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
       <span class="text-xl leading-none">📼</span>
-      <span class="text-[11px] font-medium mt-1">Kazi</span>
+      <span class="text-[10px] font-medium mt-1">Kazi</span>
     </button>
     <button type="button" onclick="switchTab('stats')" id="mob-tab-stats" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
       <span class="text-xl leading-none">📊</span>
-      <span class="text-[11px] font-medium mt-1">Statisztika</span>
+      <span class="text-[10px] font-medium mt-1">Stat</span>
+    </button>
+    <button type="button" onclick="switchTab('compare')" id="mob-tab-compare" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 text-stone-400 active:scale-95 transition">
+      <span class="text-xl leading-none">🤝</span>
+      <span class="text-[10px] font-medium mt-1">Közös</span>
     </button>
   </nav>
 
@@ -932,10 +940,8 @@
     <!-- NOW PLAYING MULTI-DECK STAND (Vinyl / CD / Cassette) -->
     <div id="nowPlayingStand" class="hidden rounded-2xl p-3 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3.5">
       <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-        <!-- Borító a tokban -->
         <img id="nowPlayingCover" src="" alt="" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border-2 border-amber-400/50 shadow-2xl shrink-0 bg-stone-950">
 
-        <!-- Animált lejátszó deck -->
         <div id="nowPlayingDeck" class="tt-deck" aria-hidden="true">
           <!-- Vinyl mód -->
           <div class="tt-platter">
@@ -1078,6 +1084,44 @@
       <div id="statsContent" class="space-y-4"></div>
     </section>
 
+    <!-- COMPARE VIEW -->
+    <section id="view-compare" class="hidden space-y-4">
+      <div class="bg-gradient-to-br from-[#231710] via-[#1b130e] to-[#140e0a] border border-amber-500/35 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-amber-100">🤝 Gyűjtemény Összehasonlítás</h2>
+            <p class="text-xs text-stone-400">Add meg egy barátod nyilvános Discogs-nevét, vagy tölts be egy exportált JSON listát.</p>
+          </div>
+          <button type="button" onclick="exportOwnCollectionForShare()" class="bg-stone-800 hover:bg-stone-700 border border-amber-900/40 text-amber-200 text-xs font-semibold px-3 min-h-[36px] rounded-xl cursor-pointer transition shrink-0">
+            📤 Saját lista exportálása
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            type="text"
+            id="compareUsernameInput"
+            autocomplete="off"
+            placeholder="Barát Discogs felhasználóneve (pl. kispista)"
+            onkeydown="if(event.key==='Enter') fetchCompareUser();"
+            class="flex-1 bg-[#110c09] border border-amber-900/40 rounded-xl px-3 min-h-[42px] text-base sm:text-xs text-white placeholder-stone-500 focus:outline-none focus:border-amber-400"
+          >
+          <button type="button" id="compareFetchBtn" onclick="fetchCompareUser()" class="bg-gradient-to-r from-amber-400 to-orange-500 active:scale-95 text-stone-950 font-bold text-xs px-5 min-h-[42px] rounded-xl cursor-pointer transition shrink-0">
+            🔍 Betöltés & Összevetés
+          </button>
+          <label class="bg-[#110c09] hover:bg-stone-900 border border-amber-900/40 text-stone-200 font-semibold text-xs px-4 min-h-[42px] rounded-xl cursor-pointer flex items-center justify-center shrink-0">
+            📥 JSON betöltés
+            <input type="file" accept=".json" onchange="importCompareJson(event)" class="hidden">
+          </label>
+          <button type="button" id="compareClearBtn" onclick="clearCompareData()" class="hidden bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/40 text-rose-200 font-bold text-xs px-3.5 min-h-[42px] rounded-xl cursor-pointer shrink-0">
+            ✕ Törlés
+          </button>
+        </div>
+      </div>
+
+      <div id="compareContent" class="space-y-4"></div>
+    </section>
+
   </main>
 
   <!-- 3D PULL-OUT STAGE OVERLAY -->
@@ -1217,6 +1261,11 @@
     }
     function safeSetStorage(key, val) {
       try { localStorage.setItem(key, val); } catch (e) {}
+    }
+    function escHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[s]));
     }
 
     /* ================= SZEZONÁLIS RENDSZER ================= */
@@ -1369,6 +1418,11 @@
       detailsCache: {},
       userMeta: {},
       collectionValue: null,
+      compare: {
+        username: "",
+        releases: [],
+        updatedAt: null
+      },
       fx: {
         EUR: 405,
         USD: 375,
@@ -1386,7 +1440,8 @@
       selectedGenre: "Összes",
       lastUpdated: null,
       isPullingOut: false,
-      isScanningPrices: false
+      isScanningPrices: false,
+      isFetchingCompare: false
     };
 
     let config = {
@@ -1411,8 +1466,8 @@
       if (tabCass) tabCass.classList.toggle("hidden", !hasCass);
       if (mobTabCass) mobTabCass.classList.toggle("hidden", !hasCass);
       if (mobNav) {
-        mobNav.classList.toggle("grid-cols-5", hasCass);
-        mobNav.classList.toggle("grid-cols-4", !hasCass);
+        mobNav.classList.toggle("grid-cols-6", hasCass);
+        mobNav.classList.toggle("grid-cols-5", !hasCass);
       }
       if (spinCass) spinCass.classList.toggle("hidden", !hasCass);
       if (spinGrid) {
@@ -1446,7 +1501,12 @@
           searchEl.value = "";
         }
 
-        if (state.activeTab && ["room", "vinyl", "cd", "cassette", "stats"].includes(state.activeTab)) {
+        const cmpInput = document.getElementById("compareUsernameInput");
+        if (cmpInput && state.compare.username) {
+          cmpInput.value = state.compare.username;
+        }
+
+        if (state.activeTab && ["room", "vinyl", "cd", "cassette", "stats", "compare"].includes(state.activeTab)) {
           switchTab(state.activeTab, false);
         }
 
@@ -1509,6 +1569,16 @@
         const fxRaw = safeGetStorage("lp_fx_rates");
         if (fxRaw) state.fx = { ...state.fx, ...JSON.parse(fxRaw) };
       } catch (e) {}
+
+      try {
+        const cmpRaw = safeGetStorage("lp_compare_data");
+        if (cmpRaw) {
+          const parsed = JSON.parse(cmpRaw);
+          if (parsed && Array.isArray(parsed.releases)) {
+            state.compare = parsed;
+          }
+        }
+      } catch (e) {}
     }
 
     function saveLocalReleases() {
@@ -1525,6 +1595,10 @@
 
     function saveFxRates() {
       safeSetStorage("lp_fx_rates", JSON.stringify(state.fx));
+    }
+
+    function saveCompareData() {
+      safeSetStorage("lp_compare_data", JSON.stringify(state.compare));
     }
 
     async function fetchExchangeRates(force = false) {
@@ -1892,8 +1966,8 @@
       box.innerHTML = `
         <img src="${cover}" onerror="this.src='${getCoverFallbackSvg()}'" class="w-7 h-7 rounded object-cover border border-amber-500/40 shrink-0">
         <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 shrink-0">${typeTag}</span>
-        <span class="font-bold text-amber-200 truncate">${item.artist} – ${item.title}</span>
-        <span class="text-stone-400 text-[11px] shrink-0">${item.year ? `(${item.year})` : ""} • ${item.formatLabel}</span>
+        <span class="font-bold text-amber-200 truncate">${escHtml(item.artist)} – ${escHtml(item.title)}</span>
+        <span class="text-stone-400 text-[11px] shrink-0">${item.year ? `(${item.year})` : ""} • ${escHtml(item.formatLabel)}</span>
       `;
     }
 
@@ -2023,15 +2097,15 @@
                     onclick="openReleaseDetail('${r.instanceId}')"
                     class="shelf-cover relative aspect-square rounded-t-md overflow-hidden border border-black/80 shadow-xl cursor-pointer group bg-stone-950"
                   >
-                    <img src="${cover}" alt="${r.title}" loading="lazy" onerror="this.src='${getCoverFallbackSvg()}'" class="w-full h-full object-cover">
+                    <img src="${cover}" alt="${escHtml(r.title)}" loading="lazy" onerror="this.src='${getCoverFallbackSvg()}'" class="w-full h-full object-cover">
                     <div class="absolute top-1.5 right-1.5 flex gap-1">
                       ${isNewAddition(r) ? `<span class="bg-emerald-500 text-stone-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded">NEW</span>` : ""}
                       ${r.isSpecial ? `<span class="bg-purple-950/90 text-purple-200 text-[9px] px-1 py-0.5 rounded">✨</span>` : ""}
                       ${isFav ? `<span class="bg-amber-500 text-stone-950 text-[9px] font-bold px-1 py-0.5 rounded">⭐</span>` : ""}
                     </div>
                     <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/75 to-transparent p-2 pt-5 opacity-95 group-hover:opacity-100 transition">
-                      <div class="text-[10px] font-bold text-amber-300 truncate">${r.artist}</div>
-                      <div class="text-[11px] font-extrabold text-white truncate leading-tight">${r.title}</div>
+                      <div class="text-[10px] font-bold text-amber-300 truncate">${escHtml(r.artist)}</div>
+                      <div class="text-[11px] font-extrabold text-white truncate leading-tight">${escHtml(r.title)}</div>
                     </div>
                   </div>
                 `;
@@ -2087,13 +2161,13 @@
                     type="button"
                     onmouseenter="previewHoverItem('${r.instanceId}')"
                     onclick="pullOutAndOpen('${r.instanceId}', this)"
-                    title="${shortLabel} (${r.year || ''})${isNew ? ' • Új szerzemény' : ''}"
+                    title="${escHtml(shortLabel)} (${r.year || ''})${isNew ? ' • Új szerzemény' : ''}"
                     style="background: ${pal.bg}; color: ${pal.text}; border-left: 1px solid ${pal.border}; border-top: 1px solid ${pal.border};"
                     class="spine-item relative ${thicknessClass} rounded-t-[3px] px-0.5 py-1.5 flex items-center justify-between overflow-hidden shadow-md cursor-pointer shrink-0 select-none"
                   >
                     ${isNew ? `<span class="new-badge-dot"></span>` : ""}
                     <span class="text-[9px] sm:text-[10px] font-bold tracking-tight truncate max-h-[82%] leading-none ${isNew ? 'mt-2' : ''}">
-                      ${shortLabel}
+                      ${escHtml(shortLabel)}
                     </span>
                     <span class="text-[8px] opacity-75 font-mono-label shrink-0">
                       ${isFav ? "★" : (r.year ? String(r.year).slice(-2) : "")}
@@ -2125,13 +2199,14 @@
       }
 
       if (state.releases.length === 0) {
-        if (emptyState) emptyState.classList.remove("hidden");
+        if (emptyState && state.activeTab !== "compare") emptyState.classList.remove("hidden");
         if (cabinetsView) cabinetsView.classList.add("hidden");
+        if (state.activeTab === "compare") renderCompareView();
         return;
       }
 
       if (emptyState) emptyState.classList.add("hidden");
-      if (state.activeTab !== "stats" && cabinetsView) {
+      if (state.activeTab !== "stats" && state.activeTab !== "compare" && cabinetsView) {
         cabinetsView.classList.remove("hidden");
       }
 
@@ -2152,6 +2227,8 @@
 
       if (state.activeTab === "stats") {
         renderStatsView();
+      } else if (state.activeTab === "compare") {
+        renderCompareView();
       }
     }
 
@@ -2175,7 +2252,7 @@
         return `
           <button type="button" onclick="state.selectedGenre='${g.replace(/'/g, "\\'")}'; renderAll();" class="px-3 min-h-[34px] rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer shrink-0 transition ${
             active ? "bg-amber-500 text-stone-950 font-bold" : "bg-[#110c09] border border-amber-900/35 text-stone-300 hover:text-amber-200"
-          }">${g}</button>
+          }">${escHtml(g)}</button>
         `;
       }).join("");
     }
@@ -2267,9 +2344,9 @@
           <div class="flex gap-4 items-end">
             <img src="${cover}" onerror="this.src='${getCoverFallbackSvg()}'" class="w-28 h-28 sm:w-32 sm:h-32 object-cover rounded-2xl border-2 border-amber-800/60 shadow-2xl shrink-0 bg-stone-950">
             <div class="min-w-0 pb-1 flex-1">
-              <div class="text-xs font-bold text-amber-400 truncate">${item.artist}</div>
-              <h3 class="text-base sm:text-xl font-extrabold text-white leading-snug mt-0.5">${item.title}</h3>
-              <p class="text-xs text-stone-400 mt-1">${item.year ? item.year + " • " : ""}${formatBoxes || item.formatLabel}</p>
+              <div class="text-xs font-bold text-amber-400 truncate">${escHtml(item.artist)}</div>
+              <h3 class="text-base sm:text-xl font-extrabold text-white leading-snug mt-0.5">${escHtml(item.title)}</h3>
+              <p class="text-xs text-stone-400 mt-1">${item.year ? item.year + " • " : ""}${escHtml(formatBoxes || item.formatLabel)}</p>
             </div>
           </div>
 
@@ -2303,7 +2380,7 @@
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
             <div class="bg-[#110c09] p-2.5 rounded-xl border border-amber-900/35">
               <div class="text-stone-400 text-[10px]">Kiadó & Katalógus</div>
-              <div class="font-bold text-white mt-0.5 truncate">${item.labels[0] || "Nincs adat"} ${item.catno ? `(${item.catno})` : ""}</div>
+              <div class="font-bold text-white mt-0.5 truncate">${escHtml(item.labels[0] || "Nincs adat")} ${item.catno ? `(${escHtml(item.catno)})` : ""}</div>
             </div>
             <div class="bg-[#110c09] p-2.5 rounded-xl border border-amber-900/35">
               <div class="text-stone-400 text-[10px]">Discogs Értékelés</div>
@@ -2317,7 +2394,7 @@
 
           <div class="bg-[#110c09] p-3 rounded-xl border border-amber-900/35 space-y-1.5 text-xs">
             <label class="block text-[11px] font-semibold text-stone-400">📝 Saját megjegyzés (pl. kiadás állapota, honnan van)</label>
-            <input type="text" value="${(meta.note || "").replace(/"/g, "&quot;")}" onchange="updateItemNote('${item.instanceId}', this.value)" placeholder="Írj ide saját jegyzetet..." class="w-full bg-[#1b130e] border border-amber-900/40 rounded-xl px-3 min-h-[38px] text-white focus:outline-none focus:border-amber-400">
+            <input type="text" value="${escHtml(meta.note || "")}" onchange="updateItemNote('${item.instanceId}', this.value)" placeholder="Írj ide saját jegyzetet..." class="w-full bg-[#1b130e] border border-amber-900/40 rounded-xl px-3 min-h-[38px] text-white focus:outline-none focus:border-amber-400">
           </div>
 
           <div class="bg-[#110c09] p-3.5 rounded-xl border border-amber-900/35 space-y-2">
@@ -2329,15 +2406,15 @@
               <div class="divide-y divide-amber-950/60 max-h-64 overflow-y-auto pr-1">
                 ${tracklist.map(t => {
                   if (t.type_ === "heading") {
-                    return `<div class="py-1.5 text-[11px] font-bold text-amber-400 uppercase tracking-wider">${t.title}</div>`;
+                    return `<div class="py-1.5 text-[11px] font-bold text-amber-400 uppercase tracking-wider">${escHtml(t.title)}</div>`;
                   }
                   return `
                     <div class="py-1.5 flex items-center justify-between gap-2 text-xs">
                       <div class="flex items-center gap-2 min-w-0">
-                        <span class="text-stone-500 font-mono-label text-[11px] w-7 shrink-0">${t.position || "•"}</span>
-                        <span class="text-stone-200 truncate">${t.title}</span>
+                        <span class="text-stone-500 font-mono-label text-[11px] w-7 shrink-0">${escHtml(t.position || "•")}</span>
+                        <span class="text-stone-200 truncate">${escHtml(t.title)}</span>
                       </div>
-                      <span class="text-stone-500 text-[11px] shrink-0">${t.duration || ""}</span>
+                      <span class="text-stone-500 text-[11px] shrink-0">${escHtml(t.duration || "")}</span>
                     </div>
                   `;
                 }).join("")}
@@ -2351,7 +2428,7 @@
               <div class="space-y-1.5">
                 ${videos.map(v => `
                   <a href="${v.uri}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between bg-[#1b130e] hover:bg-stone-900 border border-amber-900/35 px-3 py-2 rounded-xl text-stone-200 transition">
-                    <span class="truncate pr-2">${v.title}</span>
+                    <span class="truncate pr-2">${escHtml(v.title)}</span>
                     <span class="text-rose-400 font-bold shrink-0">Megnyit ↗</span>
                   </a>
                 `).join("")}
@@ -2361,7 +2438,7 @@
 
           ${notesText ? `
             <div class="bg-[#110c09]/70 p-3 rounded-xl border border-amber-900/30 text-[11px] text-stone-400 leading-relaxed whitespace-pre-line">
-              <strong class="text-stone-300 block mb-1">Kiadási megjegyzések:</strong>${notesText}
+              <strong class="text-stone-300 block mb-1">Kiadási megjegyzések:</strong>${escHtml(notesText)}
             </div>
           ` : ""}
         </div>
@@ -2434,7 +2511,7 @@
       const chosen = pool[Math.floor(Math.random() * pool.length)];
       const cover = chosen.coverImage || getCoverFallbackSvg();
 
-     let visualHtml = "";
+      let visualHtml = "";
       if (chosen.mediaType === "cd") {
         visualHtml = `
           <div class="spin-cd-disc w-44 h-44 rounded-full border-2 border-slate-300/60 shadow-2xl flex items-center justify-center relative">
@@ -2447,7 +2524,7 @@
           <div class="spin-cassette-box">
             <div class="h-9 rounded bg-stone-100 border border-stone-400 px-2 flex items-center gap-2 overflow-hidden">
               <img src="${cover}" onerror="this.src='${getCoverFallbackSvg()}'" class="w-6 h-6 rounded-sm object-cover shrink-0">
-              <span class="text-[10px] font-bold text-stone-900 truncate font-mono-label">${chosen.title}</span>
+              <span class="text-[10px] font-bold text-stone-900 truncate font-mono-label">${escHtml(chosen.title)}</span>
             </div>
             <div class="h-8 mx-2 rounded bg-zinc-950 border border-zinc-700 flex items-center justify-around">
               <span class="spin-cassette-reel"></span>
@@ -2473,9 +2550,9 @@
         </div>
 
         <div class="pt-1">
-          <div class="text-xs font-bold text-amber-400">${chosen.artist}</div>
-          <h4 class="text-base font-extrabold text-white mt-0.5 leading-snug">${chosen.title}</h4>
-          <p class="text-[11px] text-stone-400 mt-1">${chosen.year ? chosen.year + " • " : ""}${chosen.formatLabel}</p>
+          <div class="text-xs font-bold text-amber-400">${escHtml(chosen.artist)}</div>
+          <h4 class="text-base font-extrabold text-white mt-0.5 leading-snug">${escHtml(chosen.title)}</h4>
+          <p class="text-[11px] text-stone-400 mt-1">${chosen.year ? chosen.year + " • " : ""}${escHtml(chosen.formatLabel)}</p>
         </div>
 
         <div class="flex gap-2 pt-2">
@@ -2653,7 +2730,7 @@
                 <div class="text-xs font-bold text-amber-200">🏆 Legértékesebb lemezeid (alsó ár alapján)</div>
                 ${topValued.map(({ item, priceEur }) => `
                   <div onclick="openReleaseDetail('${item.instanceId}')" class="flex items-center justify-between text-xs py-1 hover:bg-stone-900/70 px-1.5 rounded cursor-pointer">
-                    <span class="text-stone-200 truncate pr-2">${item.artist} – ${item.title}</span>
+                    <span class="text-stone-200 truncate pr-2">${escHtml(item.artist)} – ${escHtml(item.title)}</span>
                     <span class="font-bold text-emerald-400 shrink-0">${formatHuf(priceEur * eurRate)} <span class="text-[10px] text-stone-500 font-normal">(${priceEur.toFixed(2)} €)</span></span>
                   </div>
                 `).join("")}
@@ -2669,7 +2746,7 @@
               ${topArtists.map(([name, count]) => `
                 <div class="space-y-1">
                   <div class="flex justify-between text-xs">
-                    <span class="text-stone-200 font-medium truncate pr-2">${name}</span>
+                    <span class="text-stone-200 font-medium truncate pr-2">${escHtml(name)}</span>
                     <span class="text-amber-400 font-bold shrink-0">${count} db</span>
                   </div>
                   <div class="w-full h-1.5 bg-stone-800 rounded-full overflow-hidden">
@@ -2685,7 +2762,7 @@
             <div class="space-y-2">
               ${topGenres.map(([genre, count]) => `
                 <div class="flex items-center justify-between bg-[#110c09] border border-amber-900/30 px-3 py-2 rounded-xl text-xs">
-                  <span class="text-stone-200 font-medium">${genre}</span>
+                  <span class="text-stone-200 font-medium">${escHtml(genre)}</span>
                   <span class="text-sky-400 font-bold">${count} db</span>
                 </div>
               `).join("")}
@@ -2697,11 +2774,372 @@
             <div class="space-y-2">
               ${sortedDecades.map(([dec, count]) => `
                 <div class="flex items-center justify-between bg-[#110c09] border border-amber-900/30 px-3 py-2 rounded-xl text-xs">
-                  <span class="text-stone-200 font-medium">${dec}</span>
+                  <span class="text-stone-200 font-medium">${escHtml(dec)}</span>
                   <span class="text-purple-400 font-bold">${count} db</span>
                 </div>
               `).join("")}
             </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ================= ÖSSZEHASONLÍTÁS ================= */
+    function normKey(str) {
+      return (str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    function albumMatchKey(r) {
+      return `${normKey(r.artist)}|||${normKey(r.title)}`;
+    }
+
+    async function fetchCompareUser() {
+      const input = document.getElementById("compareUsernameInput");
+      const btn = document.getElementById("compareFetchBtn");
+      const username = input ? input.value.trim() : "";
+      if (!username) {
+        showBanner("⚠️ Adj meg egy Discogs felhasználónevet az összehasonlításhoz!");
+        setTimeout(hideBanner, 3000);
+        return;
+      }
+      if (state.isFetchingCompare) return;
+
+      state.isFetchingCompare = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Betöltés...";
+      }
+
+      const tokenParam = config.token ? `&token=${encodeURIComponent(config.token)}` : "";
+      let page = 1;
+      let totalPages = 1;
+      const collected = [];
+
+      try {
+        while (page <= totalPages) {
+          showBanner(`🤝 @${username} gyűjteményének betöltése (${page}/${totalPages}. oldal)...`);
+          const url = `https://api.discogs.com/users/${encodeURIComponent(username)}/collection/folders/0/releases?page=${page}&per_page=100&sort=added&sort_order=desc${tokenParam}`;
+          const res = await fetch(url);
+          if (!res.ok) {
+            if (res.status === 404) throw new Error(`Nem található "@${username}" nevű Discogs felhasználó.`);
+            if (res.status === 401 || res.status === 403) throw new Error(`@${username} gyűjteménye privát. Kérj tőle JSON exportot!`);
+            if (res.status === 429) throw new Error("Túl sok lekérés (Discogs limit) – várj fél percet és próbáld újra.");
+            throw new Error(`Discogs API hiba (${res.status})`);
+          }
+          const data = await res.json();
+          totalPages = (data.pagination && data.pagination.pages) ? data.pagination.pages : 1;
+          collected.push(...(data.releases || []).map(mapDiscogsItem));
+          page++;
+          if (page <= totalPages) {
+            await new Promise(r => setTimeout(r, 900));
+          }
+        }
+
+        state.compare = {
+          username,
+          releases: collected,
+          updatedAt: new Date().toISOString()
+        };
+        saveCompareData();
+        renderCompareView();
+        showBanner(`✅ @${username} betöltve (${collected.length} db)!`);
+        setTimeout(hideBanner, 3000);
+      } catch (err) {
+        showBanner(`⚠️ ${err.message || "Hiba az összehasonlítás közben."}`);
+      } finally {
+        state.isFetchingCompare = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "🔍 Betöltés & Összevetés";
+        }
+      }
+    }
+
+    function exportOwnCollectionForShare() {
+      if (state.releases.length === 0) {
+        alert("Előbb szinkronizáld a saját gyűjteményedet!");
+        return;
+      }
+      const payload = {
+        username: config.username || "Ismerős",
+        exportedAt: new Date().toISOString(),
+        releases: state.releases
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lemezszekreny_${(config.username || "gyujtemeny").replace(/[^a-z0-9_-]/gi, "")}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importCompareJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.releases) ? parsed.releases : null);
+          if (!list) throw new Error("Érvénytelen fájlformátum.");
+          const name = parsed.username || file.name.replace(/\.json$/i, "");
+          state.compare = {
+            username: name,
+            releases: list,
+            updatedAt: new Date().toISOString()
+          };
+          saveCompareData();
+          const cmpInput = document.getElementById("compareUsernameInput");
+          if (cmpInput) cmpInput.value = name;
+          renderCompareView();
+          showBanner(`✅ ${name} gyűjteménye betöltve (${list.length} db)!`);
+          setTimeout(hideBanner, 3000);
+        } catch (e) {
+          alert("❌ Hibás vagy nem támogatott JSON fájl!");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function clearCompareData() {
+      state.compare = { username: "", releases: [], updatedAt: null };
+      saveCompareData();
+      const cmpInput = document.getElementById("compareUsernameInput");
+      if (cmpInput) cmpInput.value = "";
+      renderCompareView();
+    }
+
+    function renderCompareView() {
+      const container = document.getElementById("compareContent");
+      const clearBtn = document.getElementById("compareClearBtn");
+      if (!container) return;
+
+      const friendReleases = state.compare.releases || [];
+      const myReleases = state.releases || [];
+      const hasFriend = friendReleases.length > 0;
+      if (clearBtn) clearBtn.classList.toggle("hidden", !hasFriend);
+
+      if (myReleases.length === 0) {
+        container.innerHTML = `<div class="bg-[#1b130e] border border-amber-900/35 rounded-2xl p-8 text-center text-xs text-stone-400">Előbb szinkronizáld a saját Discogs gyűjteményedet a összehasonlításhoz!</div>`;
+        return;
+      }
+
+      if (!hasFriend) {
+        container.innerHTML = `
+          <div class="bg-[#1b130e] border-2 border-dashed border-amber-900/45 rounded-2xl p-8 text-center space-y-2">
+            <div class="text-3xl">🎧🤝💿</div>
+            <div class="text-sm font-bold text-amber-100">Még nincs betöltve másik gyűjtemény</div>
+            <p class="text-xs text-stone-400 max-w-md mx-auto">Írd be fent egy barátod Discogs felhasználónevét, vagy tölts be egy megosztott JSON fájlt – és rögtön megmutatom az ízlés-egyezőséget, közös lemezeket és tippeket!</p>
+          </div>
+        `;
+        return;
+      }
+
+      const myName = config.username ? `@${config.username}` : "Én";
+      const friendName = state.compare.username ? `@${state.compare.username}` : "Barát";
+
+      const myReleaseIds = new Set(myReleases.map(r => r.releaseId).filter(Boolean));
+      const myAlbumKeys = new Set(myReleases.map(albumMatchKey));
+      const myArtistMap = new Map();
+      myReleases.forEach(r => {
+        const k = normKey(r.artist);
+        if (k) myArtistMap.set(k, r.artist);
+      });
+
+      const friendAlbumKeys = new Set(friendReleases.map(albumMatchKey));
+      const friendArtistMap = new Map();
+      friendReleases.forEach(r => {
+        const k = normKey(r.artist);
+        if (k) friendArtistMap.set(k, r.artist);
+      });
+
+      // Közös pontos kiadások (releaseId)
+      const commonExactMap = new Map();
+      for (const fr of friendReleases) {
+        if (fr.releaseId && myReleaseIds.has(fr.releaseId)) {
+          commonExactMap.set(fr.releaseId, fr);
+        }
+      }
+      const commonExact = [...commonExactMap.values()];
+
+      // Közös albumok (eltérő formátum / kiadás is számít)
+      const commonAlbumMap = new Map();
+      const myByKey = new Map();
+      myReleases.forEach(r => { if (!myByKey.has(albumMatchKey(r))) myByKey.set(albumMatchKey(r), r); });
+      for (const fr of friendReleases) {
+        const k = albumMatchKey(fr);
+        if (myAlbumKeys.has(k) && !commonAlbumMap.has(k)) {
+          commonAlbumMap.set(k, { mine: myByKey.get(k), friend: fr });
+        }
+      }
+      const commonAlbums = [...commonAlbumMap.values()];
+
+      // Közös előadók
+      const commonArtists = [];
+      for (const [k, label] of myArtistMap.entries()) {
+        if (friendArtistMap.has(k)) commonArtists.push(label);
+      }
+      commonArtists.sort((a, b) => a.localeCompare(b, "hu"));
+
+      // Ajánló: közös előadók albumai, amik nála megvannak, nálam még nincsenek
+      const recommendations = friendReleases
+        .filter(fr => myArtistMap.has(normKey(fr.artist)) && !myAlbumKeys.has(albumMatchKey(fr)))
+        .slice(0, 12);
+
+      // Ízlés-egyezőségi pontszám (közös előadók + közös albumok)
+      const minArtists = Math.max(1, Math.min(myArtistMap.size, friendArtistMap.size));
+      const minAlbums = Math.max(1, Math.min(myAlbumKeys.size, friendAlbumKeys.size));
+      const artistOverlap = commonArtists.length / minArtists;
+      const albumOverlap = commonAlbums.length / minAlbums;
+      const matchScore = Math.min(100, Math.round((artistOverlap * 0.65 + albumOverlap * 0.35) * 100));
+
+      const countFormat = (list, type) => list.filter(r => r.mediaType === type).length;
+      const fmtRows = [
+        { label: "⚫ Vinyl", mine: countFormat(myReleases, "vinyl"), friend: countFormat(friendReleases, "vinyl"), color: "bg-amber-400" },
+        { label: "💿 CD", mine: countFormat(myReleases, "cd"), friend: countFormat(friendReleases, "cd"), color: "bg-sky-400" },
+        { label: "📼 Kazetta", mine: countFormat(myReleases, "cassette"), friend: countFormat(friendReleases, "cassette"), color: "bg-purple-400" }
+      ];
+
+      // Műfaj összehasonlítás
+      const countGenres = list => {
+        const m = new Map();
+        for (const r of list) {
+          for (const g of r.genres || []) m.set(g, (m.get(g) || 0) + 1);
+        }
+        return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+      };
+      const myTopGenres = countGenres(myReleases);
+      const friendTopGenres = countGenres(friendReleases);
+
+      container.innerHTML = `
+        <!-- Match Score kártya -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="bg-gradient-to-br from-emerald-950/60 to-[#140e0a] border border-emerald-500/45 rounded-2xl p-4 flex flex-col justify-center items-center text-center">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Ízlés-egyezőség</div>
+            <div class="text-4xl font-extrabold text-emerald-400 mt-1">${matchScore}%</div>
+            <div class="text-[11px] text-stone-400 mt-1">${escHtml(myName)} vs ${escHtml(friendName)}</div>
+          </div>
+
+          <div class="bg-[#1b130e] border border-amber-900/40 rounded-2xl p-4">
+            <div class="text-[11px] text-stone-400">Közös előadók</div>
+            <div class="text-2xl font-extrabold text-amber-300 mt-0.5">${commonArtists.length}</div>
+            <div class="text-[10px] text-stone-500 mt-1">${myArtistMap.size} / ${friendArtistMap.size} előadóból</div>
+          </div>
+
+          <div class="bg-[#1b130e] border border-amber-900/40 rounded-2xl p-4">
+            <div class="text-[11px] text-stone-400">Közös albumok</div>
+            <div class="text-2xl font-extrabold text-sky-300 mt-0.5">${commonAlbums.length}</div>
+            <div class="text-[10px] text-stone-500 mt-1">ebből ${commonExact.length} pontosan ugyanaz a kiadás</div>
+          </div>
+
+          <div class="bg-[#1b130e] border border-amber-900/40 rounded-2xl p-4">
+            <div class="text-[11px] text-stone-400">Gyűjtemény mérete</div>
+            <div class="text-xl font-extrabold text-white mt-0.5">${myReleases.length} <span class="text-stone-500 text-sm">vs</span> ${friendReleases.length}</div>
+            <div class="text-[10px] text-stone-500 mt-1">${escHtml(myName)} / ${escHtml(friendName)}</div>
+          </div>
+        </div>
+
+        <!-- Formátum + Műfaj összevetés -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-[#1b130e] border border-amber-900/40 rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-amber-100">📊 Formátumok egymás mellett</h3>
+            ${fmtRows.map(row => {
+              const maxVal = Math.max(1, row.mine, row.friend);
+              return `
+                <div class="space-y-1 text-xs">
+                  <div class="flex justify-between">
+                    <span class="font-semibold text-stone-200">${row.label}</span>
+                    <span class="text-stone-400"><strong class="text-amber-200">${row.mine}</strong> vs <strong class="text-sky-200">${row.friend}</strong></span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div class="h-2 bg-stone-800 rounded-full overflow-hidden flex justify-end">
+                      <div class="h-full ${row.color} rounded-full" style="width: ${Math.round((row.mine / maxVal) * 100)}%"></div>
+                    </div>
+                    <div class="h-2 bg-stone-800 rounded-full overflow-hidden">
+                      <div class="h-full ${row.color} opacity-60 rounded-full" style="width: ${Math.round((row.friend / maxVal) * 100)}%"></div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+            <div class="text-[10px] text-stone-500 pt-1 flex justify-between">
+              <span>◀ ${escHtml(myName)}</span>
+              <span>${escHtml(friendName)} ▶</span>
+            </div>
+          </div>
+
+          <div class="bg-[#1b130e] border border-amber-900/40 rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-amber-100">🎸 Top műfajok</h3>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="space-y-1.5">
+                <div class="text-[10px] font-bold text-amber-400 uppercase">${escHtml(myName)}</div>
+                ${myTopGenres.map(([g, c]) => `<div class="flex justify-between bg-[#110c09] px-2.5 py-1.5 rounded-lg border border-amber-900/30"><span class="truncate pr-1 text-stone-200">${escHtml(g)}</span><span class="text-amber-400 font-bold">${c}</span></div>`).join("")}
+              </div>
+              <div class="space-y-1.5">
+                <div class="text-[10px] font-bold text-sky-400 uppercase">${escHtml(friendName)}</div>
+                ${friendTopGenres.map(([g, c]) => `<div class="flex justify-between bg-[#110c09] px-2.5 py-1.5 rounded-lg border border-amber-900/30"><span class="truncate pr-1 text-stone-200">${escHtml(g)}</span><span class="text-sky-400 font-bold">${c}</span></div>`).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Közös albumok -->
+        <div class="bg-[#1b130e] border border-amber-900/40 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-amber-100">🤝 Közös albumok (${commonAlbums.length})</h3>
+          </div>
+          ${commonAlbums.length > 0 ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${commonAlbums.map(({ mine, friend }) => `
+                <div onclick="openReleaseDetail('${mine.instanceId}')" class="flex items-center gap-3 bg-[#110c09] hover:bg-stone-900/80 border border-amber-900/35 p-2 rounded-xl cursor-pointer transition">
+                  <img src="${mine.coverImage || getCoverFallbackSvg()}" onerror="this.src='${getCoverFallbackSvg()}'" class="w-12 h-12 rounded-lg object-cover shrink-0 border border-amber-500/30">
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[10px] font-bold text-amber-400 truncate">${escHtml(mine.artist)}</div>
+                    <div class="text-xs font-extrabold text-white truncate">${escHtml(mine.title)}</div>
+                    <div class="text-[10px] text-stone-400 truncate">
+                      ${mine.mediaType === friend.mediaType ? "Ugyanaz a formátum" : `${mine.mediaType.toUpperCase()} vs ${friend.mediaType.toUpperCase()}`}
+                      ${mine.releaseId === friend.releaseId ? " • <span class='text-emerald-400 font-bold'>Azonos kiadás</span>" : ""}
+                    </div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          ` : `<p class="text-xs text-stone-400">Nincs pontosan közös album a két polcon.</p>`}
+        </div>
+
+        <!-- Közös előadók + Ajánló -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-[#1b130e] border border-amber-900/40 rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-sm font-bold text-amber-100">🎤 Közös előadók (${commonArtists.length})</h3>
+            ${commonArtists.length > 0 ? `
+              <div class="flex flex-wrap gap-1.5">
+                ${commonArtists.map(a => `<span class="bg-[#110c09] border border-amber-500/30 text-amber-200 text-[11px] font-semibold px-2.5 py-1 rounded-full">${escHtml(a)}</span>`).join("")}
+              </div>
+            ` : `<p class="text-xs text-stone-400">Nincs közös előadó.</p>`}
+          </div>
+
+          <div class="bg-[#1b130e] border border-amber-900/40 rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-sm font-bold text-emerald-300">💡 Neked még hiányzik közös előadóktól</h3>
+            ${recommendations.length > 0 ? `
+              <div class="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                ${recommendations.map(fr => `
+                  <a href="https://www.discogs.com/release/${fr.releaseId}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 bg-[#110c09] hover:bg-stone-900 border border-amber-900/30 p-2 rounded-xl text-xs transition">
+                    <img src="${fr.coverImage || getCoverFallbackSvg()}" onerror="this.src='${getCoverFallbackSvg()}'" class="w-9 h-9 rounded object-cover shrink-0">
+                    <div class="min-w-0 flex-1">
+                      <div class="text-[10px] font-bold text-amber-400 truncate">${escHtml(fr.artist)}</div>
+                      <div class="font-bold text-white truncate">${escHtml(fr.title)}</div>
+                    </div>
+                    <span class="text-[10px] text-emerald-400 font-bold shrink-0">↗</span>
+                  </a>
+                `).join("")}
+              </div>
+            ` : `<p class="text-xs text-stone-400">Minden közös előadótól megvannak nála lévő albumaid!</p>`}
           </div>
         </div>
       `;
@@ -2744,7 +3182,7 @@
       state.activeTab = tab;
       safeSetStorage("lp_active_tab", tab);
 
-      ["room", "vinyl", "cd", "cassette", "stats"].forEach(t => {
+      ["room", "vinyl", "cd", "cassette", "stats", "compare"].forEach(t => {
         const dBtn = document.getElementById(`tab-${t}`);
         if (dBtn) {
           const hiddenClass = (t === "cassette" && !hasCass) ? "hidden " : "";
@@ -2767,15 +3205,26 @@
       const cassetteWrap = document.getElementById("cassetteCabinetWrapper");
       const cabinetsView = document.getElementById("view-cabinets");
       const statsView = document.getElementById("view-stats");
+      const compareView = document.getElementById("view-compare");
       const controlBar = document.getElementById("controlBar");
+      const emptyState = document.getElementById("emptyState");
 
       if (tab === "stats") {
         if (cabinetsView) cabinetsView.classList.add("hidden");
         if (controlBar) controlBar.classList.add("hidden");
+        if (compareView) compareView.classList.add("hidden");
         if (statsView) statsView.classList.remove("hidden");
         renderStatsView();
+      } else if (tab === "compare") {
+        if (cabinetsView) cabinetsView.classList.add("hidden");
+        if (controlBar) controlBar.classList.add("hidden");
+        if (statsView) statsView.classList.add("hidden");
+        if (emptyState) emptyState.classList.add("hidden");
+        if (compareView) compareView.classList.remove("hidden");
+        renderCompareView();
       } else {
         if (statsView) statsView.classList.add("hidden");
+        if (compareView) compareView.classList.add("hidden");
         if (controlBar) controlBar.classList.remove("hidden");
         if (state.releases.length > 0 && cabinetsView) cabinetsView.classList.remove("hidden");
 
@@ -2918,7 +3367,7 @@
     /* ================= MOST SZÓL (VINYL / CD / KAZETTA) ================= */
     let nowPlayingAnimTimer = null;
 
-  function setNowPlaying(instanceId) {
+    function setNowPlaying(instanceId) {
       const item = state.releases.find(r => r.instanceId === instanceId);
       if (!item) return;
 
